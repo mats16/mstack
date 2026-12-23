@@ -1,0 +1,12 @@
+{
+  "name": "mstack",
+  "description": "日本語の提案、解説、比較報告、計画を作るスキル集。",
+  "owner": { "name": "Kazuki Matsuda" },
+  "plugins": [
+    {
+      "name": "mstack",
+      "description": "日本語の提案、解説、比較報告、計画を作るスキル集。",
+      "source": "./"
+    }
+  ]
+}
