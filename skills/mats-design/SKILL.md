@@ -4,7 +4,9 @@ description: 構成案から Kumu のスライドや文書を組み、図表・�
 ---
 # 読み手の目の動きで選ぶ
 比較は行列、量の差はゼロ起点の棒、経路は誰が何をどこへ渡すかの図。前後は同じ縮尺と位置。構成図は利用者→処理→データと外部ツール、包含は囲み、矢印には渡すものを書く。カードの羅列で流れを代用しない。色以外でも差を読めるようにする。
-- Kumu CLI の版を確認。構文は同版の kumu-slides/examples/minimal と gallery を参照。手元に無ければ新しい一時ディレクトリへ kumu skills --out DIR で展開。展開先では対象形式の examples と references だけを開く。別のスキルや外部の編集ルールは読み込まない。テーマは案件と Kumu の設定先のみ調べ、見つからなければ代替を選ぶ。編集方針は案件と選んだプレイブックに従う。スライドは slides/v1 の deck.json と1頁1 JSON。テーマを統一し必要時のみ CSS。折返しは Kumu に任せ、収まらなければ文章を削るか頁を分ける。
+- `kumu --version` と `kumu schema slides --brief` で使用中の CLI のキー・必須値・単位・添字・改行制約を確認。不明なら `kumu schema slides` の該当定義と、同版の `kumu-slides/references/authoring.md`、`components.md` を調べる。composer を使う場合は制作と同じ指定にする。`examples/minimal` と `gallery` は組み合わせの見本で、値の制約を例から推測しない。手元に無ければ新しい一時ディレクトリへ `kumu skills --out DIR` で展開。展開先では対象形式の examples と references だけを開く。別のスキルや外部の編集ルールは読み込まない。
+- 制作を分担するときは構文例だけでなく同版の早見表も渡す（Arena は自動）。表の `backgroundColors` は見出し行を含む1始まりの `[行, 列, 色]` の配列。例：見出し1行の次の最初のデータ行は `[[2,"all","ACCENT_SOFT"]]`。強調対象は描画後に確認。`bars.caption` は改行を含まない1行にし、補足は lead に置く。
+- テーマは案件と Kumu の設定先のみ調べ、見つからなければ代替を選ぶ。編集方針は案件と選んだプレイブックに従う。スライドは slides/v1 の deck.json と1頁1 JSON。テーマを統一し必要時のみ CSS。折返しは Kumu に任せ、収まらなければ文章を削るか頁を分ける。
 - 一本の記事の解説では、数字のある頁でも同じ原文を citation に繰り返さない。表紙に原文リンクを置き、各数値と原文の対応は作業記録に残す。別途調べた出典は該当頁に示す。初稿と納品版で [記事の出力検査](../mats-mode/pipelines/slides.md) を実行。
 - 11枚以上の新作や読み方に迷う図は [試作](../mats-prototype/SKILL.md) で型を選ぶ。短く型が明確なら直接作る。
 - kumu lint deck.json と kumu render deck.json --out preview を実行。エラーを直し、全画像を read で開く。WebP 非対応なら PNG に変換して見る。最終版は kumu html deck.json --out viewer で閲覧用に書き出す。
