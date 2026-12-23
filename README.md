@@ -59,7 +59,7 @@ Pi で例えば次のように依頼します。
 | 批評・仕上げ | [検証と引き渡し](skills/mats-mode/playbooks/deliver.md) | 批評なら指摘まで。制作なら再出力と振り返りまで |
 | やり方の見直し | [振り返り](skills/reflect/SKILL.md) | 今回限りの修正と、別案件でも効く改善を選別 |
 
-作業を委任できるときの [分担ルール](skills/mats-mode/worker.md) は、初見の読者に正解が伝わらないよう、役割ごとに渡す情報を分けます。
+[pstack の agents](https://github.com/cursor/plugins/tree/main/pstack/agents) を参考に、Pi では [共通指示](skills/mats-mode/agents/mats-agent.md) と [推敲役](skills/mats-mode/agents/mats-trim.md) をプロンプトとして読み込みます。推敲役は図と重複する文を指摘し、条件や留保を残します。削除は親が判断します。 [分担ルール](skills/mats-mode/worker.md) は、初見の読者に正解が伝わらないよう、役割ごとに渡す情報を分けます。
 
 ## 作業順を決める基準
 
@@ -67,7 +67,7 @@ Pi で例えば次のように依頼します。
 
 ## Pipelines
 
-[スライド制作](skills/mats-mode/pipelines/slides.md) では、構成案と出典、描画画像と出典を二段階で確認します。許可された案件では Python 3 から Pi を初回の一巡で5回呼びます。制作前は2件、描画後は初見・想定聴講者・出典の3件です。親と同じモデルで初見役と聴講者役は medium、他は low。委任しない場合は自己点検と記録します。
+[スライド制作](skills/mats-mode/pipelines/slides.md) では、許可された案件で Python 3 から Pi を初回に構成2役、描画後4役（初見・想定聴講者・推敲・出典）の計6回呼びます。再審査は原則各段階で一巡、`--recheck` で影響する役だけを指定します。任意の指摘だけなら親の確認で終えます。親と同じモデルで初見役と聴講者役は medium、他は low。委任しない場合は自己点検と記録します。
 
 ## Principles（判断の原則）
 
@@ -137,7 +137,7 @@ python3 "$root/tests/check.py" A B
 
 ## 実行費用なしで確認する
 
-`python3 tests/packaging.py` は3ホストの配布定義とスキルの参照先を検査します。`python3 tests/catalog.py` は原則とプレイブックへの導線、リンク切れ、外部ルールへの再依存を検出します。`python3 tests/pipeline.py` は Pi の代役を使い、初見役に原典を渡さないこと、失敗時に成功扱いしないこと、記録を上書きしないこと、記事の出典重複を検出できることを検査します。
+`python3 tests/packaging.py` は3ホストの配布定義とスキルの参照先を検査します。`python3 tests/catalog.py` は原則とプレイブックへの導線、リンク切れ、外部ルールへの再依存を検出します。`python3 tests/pipeline.py` は Pi の代役を使い、初見役・想定聴講者・推敲役に原典を渡さないこと、失敗時に成功扱いしないこと、記録を上書きしないこと、記事の出典重複を検出できることを検査します。
 
 ## License
 
