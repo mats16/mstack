@@ -57,7 +57,7 @@ Pi で例えば次のように依頼します。
 | 新規・調査・構成相談 | [案件を完成させる](skills/mats-mode/playbooks/produce.md) | 依頼された段階。構成案までなら描画しない |
 | 続き・質問・修正 | [途中再開と納品後の変更](skills/mats-mode/playbooks/revise.md) | 理由を聞かれたら回答のみ。訂正なら影響先も検証 |
 | 批評・仕上げ | [検証と引き渡し](skills/mats-mode/playbooks/deliver.md) | 批評なら指摘まで。制作なら再出力と振り返りまで |
-| やり方の見直し | [振り返り](skills/mats-reflect/SKILL.md) | 今回限りの修正と、別案件でも効く改善を選別 |
+| やり方の見直し | [振り返り](skills/reflect/SKILL.md) | 今回限りの修正と、別案件でも効く改善を選別 |
 
 作業を委任できるときの [分担ルール](skills/mats-mode/worker.md) は、初見の読者に正解が伝わらないよう、役割ごとに渡す情報を分けます。
 
@@ -94,7 +94,7 @@ Pi で例えば次のように依頼します。
 | [mats-brief](skills/mats-brief/SKILL.md) | 前回の判断、対象読者、使える資料を整理する |
 | [mats-prototype](skills/mats-prototype/SKILL.md) | 代表ページを実際に描き、読者の問いで選ぶ |
 | [mats-reader](skills/mats-reader/SKILL.md) | 配布版だけから判断と誤読を復元する |
-| [mats-reflect](skills/mats-reflect/SKILL.md) | 指摘の原因と次回の対応先を決める |
+| [reflect](skills/reflect/SKILL.md) | 指摘の原因と次回の対応先を決める |
 | [mats-evidence](skills/mats-evidence/SKILL.md) | 原典、計算、共有範囲だけ確認する |
 | [mats-story](skills/mats-story/SKILL.md) | 構成案や日本語を直す |
 | [mats-design](skills/mats-design/SKILL.md) | 図表の選択、JSON と CSS、描画 |
@@ -110,7 +110,9 @@ Pi で例えば次のように依頼します。
 
 [automate-me](https://github.com/cursor/plugins/blob/48669ee/pstack/skills/automate-me/SKILL.md) に従い、作業上の判断を [どの指摘から採ったか](tests/conventions.md) を整理しました。進め方を更新するときは、例えば次のように依頼します。
 
-> /skill:mats-reflect 今回の指摘のうち、別の案件でも繰り返したものと、今回限りのものを分けて。変更は提案まで。
+> /skill:reflect 今回の指摘のうち、別の案件でも繰り返したものと、今回限りのものを分けて。変更は提案まで。
+
+**自己改善**には Codex で `$mstack:reflect`、Claude Code で `/mstack:reflect`、Pi で `/skill:reflect` を使います。通常の制作では案件内の記録で終了します。改善案を確認したら、例えば「案1だけ承認。編集先は `~/Projects/mstack`。変更前後を比較し、失敗例が直り反例も通った場合だけ反映して」と続けます。評価できない案は保留し、インストール済みのキャッシュは変更しません。
 
 ## 同じ条件で再試行する
 
