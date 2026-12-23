@@ -1,0 +1,9 @@
+{
+  "name": "mstack",
+  "version": "0.1.0",
+  "description": "日本語の提案、解説、比較報告、計画を作り、根拠と完成物を確かめるスキル集。",
+  "author": { "name": "Kazuki Matsuda" },
+  "repository": "https://github.com/mats16/mstack",
+  "license": "MIT",
+  "skills": "./skills/"
+}

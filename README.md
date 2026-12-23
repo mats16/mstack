@@ -1,6 +1,42 @@
 # mstack
 
-Pi で日本語の提案、解説、比較報告、計画を作るためのスキル集。作業する案件フォルダから起動します。Pi と Kumu CLI（検証版 0.11.3）を使用します。
+Codex、Claude Code、Pi で日本語の提案、解説、比較報告、計画を作るためのスキル集。作業する案件フォルダから起動します。スライドの制作・出力には Kumu CLI（検証版 0.11.3）を使用します。
+
+## インストール
+
+### Codex plugin
+
+```sh
+codex plugin marketplace add mats16/mstack
+codex plugin add mstack@mstack
+```
+
+新しいセッションで `$mstack:mats-mode` を指定します。
+
+### Claude Code plugin
+
+```sh
+claude plugin marketplace add mats16/mstack
+claude plugin install mstack@mstack --scope user
+```
+
+新しいセッションで `/mstack:mats-mode` を指定します。
+
+### Pi package
+
+```sh
+pi install git:github.com/mats16/mstack
+```
+
+新しいセッション、または `/reload` 後に `/skill:mats-mode` を指定します。npm への公開は行わず、GitHub またはローカルのパッケージから導入します。
+
+### ローカルの変更を試す
+
+リポジトリのルートで、Codex は `codex plugin marketplace add "$PWD"` の後に `codex plugin add mstack@mstack`、Claude Code は `claude plugin marketplace add "$PWD"` の後に `claude plugin install mstack@mstack --scope user`、Pi は `pi install "$PWD"` で導入できます。同名の marketplace が登録済みなら先にその登録を削除し、GitHub 版とローカル版を重複登録しないでください。
+
+いずれも同じ `skills/` を読み込みます。導入時に Kumu CLI、Pi、モデル設定を自動インストール・変更する処理はありません。記事検証の `pipelines/article.py` とレビューの `pipelines/review.py` の実行には Python 3 が必要で、後者には Pi も必要です。レビューは Codex / Claude Code の独立委任でも同じ入力境界を守って代替できます。
+
+Pi ではパッケージ登録なしで、一回だけ読み込むこともできます。
 
 ```sh
 pi --skill ~/Projects/mstack/skills --model isaac/system.ai.claude-opus-5-5 --thinking medium
@@ -10,7 +46,7 @@ Pi で例えば次のように依頼します。
 
 > /skill:mats-mode 試験記録.md をもとに、部長会で次の試験を承認するか決めるための資料を4枚で作って。社内用。ローカルで完成まで。
 
-GitHub からは `pi install git:github.com/mats16/mstack` で導入できます。常時使う場合は Pi のローカルパッケージとして `pi install ~/Projects/mstack` でも導入できます。外部サービスへの公開や共有は別の依頼が必要です。
+外部サービスへの公開や共有は別の依頼が必要です。
 
 ## 案件をどう進めるか
 
@@ -99,7 +135,7 @@ python3 "$root/tests/check.py" A B
 
 ## 実行費用なしで確認する
 
-`python3 tests/catalog.py` は原則とプレイブックへの導線、リンク切れ、外部ルールへの再依存を検出します。`python3 tests/pipeline.py` は Pi の代役を使い、初見役に原典を渡さないこと、失敗時に成功扱いしないこと、記録を上書きしないこと、記事の出典重複を検出できることを検査します。
+`python3 tests/packaging.py` は3ホストの配布定義とスキルの参照先を検査します。`python3 tests/catalog.py` は原則とプレイブックへの導線、リンク切れ、外部ルールへの再依存を検出します。`python3 tests/pipeline.py` は Pi の代役を使い、初見役に原典を渡さないこと、失敗時に成功扱いしないこと、記録を上書きしないこと、記事の出典重複を検出できることを検査します。
 
 ## License
 
