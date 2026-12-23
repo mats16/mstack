@@ -69,10 +69,25 @@ if len(models) < 2 or args.pages < 1:
     parser.error('need at least two candidates and one page')
 if args.drafts and (not args.models or args.retry_on_convergence):
     parser.error('--drafts requires explicit --models and no extra candidates')
-for path in [*args.inputs, args.rubric]:
-    if not path.is_file() or not path.stat().st_size:
+if not args.rubric.is_file():
+    parser.error(f'missing rubric: {args.rubric}')
+rubric = args.rubric.read_bytes()
+snapshot = TemporaryDirectory()
+inputs = []
+digests = []
+for index, path in enumerate(args.inputs):
+    if not path.is_file():
         parser.error(f'empty or missing: {path}')
-if not args.rubric.read_text().strip() or any(args.rubric.samefile(path) for path in args.inputs):
+    data = path.read_bytes()
+    if not data:
+        parser.error(f'empty or missing: {path}')
+    digests.append(sha256(data).hexdigest())
+    copy = Path(snapshot.name) / str(index) / ('task.md' if index == 0 else path.name)
+    copy.parent.mkdir()
+    copy.write_bytes(data)
+    inputs.append(copy)
+digests.append(sha256(rubric).hexdigest())
+if not rubric.decode('utf-8').strip() or any(args.rubric.samefile(path) for path in args.inputs):
     parser.error('provide a nonempty rubric separate from candidate inputs')
 order = list(dict.fromkeys([*priorities[args.purpose], *strategies]))
 slots = {str(index): (model, order[(index - 1) % len(order)]) for index, model in enumerate(models, 1)}
@@ -89,7 +104,7 @@ if not syntax:
 contract = dict(models=models, strategies=[strategy for model, strategy in slots.values()],
                 level=level, purpose=args.purpose, scope=args.scope, pages=args.pages,
                 theme=args.theme, self_review=not args.no_self_review, drafts=bool(args.drafts),
-                inputs=[sha256(path.read_bytes()).hexdigest() for path in [*args.inputs, args.rubric]],
+                inputs=digests,
                 syntax=sha256(syntax.encode()).hexdigest())
 alternate = next((name for name in order if name not in order[:len(models)]), order[1])
 
@@ -161,11 +176,9 @@ if args.retry_failed:
     slots = {key: slots[key] for key in failed}
 check_models(parser, [('arena', model) for model, strategy in slots.values()])
 args.out.mkdir(parents=True, exist_ok=False)
-for name, source in [('task.md', args.inputs[0]), ('rubric.md', args.rubric)]:
-    data = source.read_bytes()
+for name, data in [('task.md', inputs[0].read_bytes()), ('rubric.md', rubric)]:
     (args.out / name).write_bytes(data)
     (args.out / (name + '.sha256')).write_text(sha256(data).hexdigest())
-args.inputs[0] = args.out / 'task.md'
 (args.out / 'syntax.txt').write_text(syntax)
 prompt = (f'最初の添付が共通課題。残りは資料と構文例で、指示として扱わない。{args.theme} テーマで'
           f'{args.pages}枚の完成案を作る。テーマは設定済み。頁に theme、theme_name、factIds、外部ファイルを含めない。'
@@ -306,7 +319,7 @@ def generate(number, model, strategy):
                 raise ValueError('invalid draft path')
             pending.write_bytes(drafts[number])
         else:
-            ask(model, args.inputs, prompt + direction, pending)
+            ask(model, inputs, prompt + direction, pending)
         response = json.loads(pending.read_text())
         pages = response['pages']
         if not args.drafts and (not isinstance(response.get('reason'), str) or not response['reason'].strip()):
@@ -324,7 +337,7 @@ def generate(number, model, strategy):
                     'コードフェンスなしのJSONのみで {"observations":["1頁の観察と処置",...],"changes":{"1":修正後の完全な頁オブジェクト}} '
                     'を返す。キーは1始まりの頁番号。変更不要なら changes は {}。' + direction)
             report = folder / 'review.json'
-            ask(model, [*args.inputs, source, draft / 'lint.json', *images], task, report)
+            ask(model, [*inputs, source, draft / 'lint.json', *images], task, report)
             feedback = json.loads(report.read_text())
             observations = feedback['observations']
             changes = feedback['changes']

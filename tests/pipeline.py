@@ -27,7 +27,7 @@ exit 0
 
     config = root / 'mstack/models.json'
 
-    def run(phase, out, *files, flag='--parent-model', model='mock/main', roles=(), with_sources=True):
+    def run(phase, out, *files, flag='--parent-model', model='mock/main', roles=(), with_sources=True, hint=None):
         materials = ['--recheck', *roles] if roles else []
         if phase == 'judge':
             materials.extend(['--arena', 'arena'])
@@ -37,6 +37,8 @@ exit 0
                                '--inputs', *files, *materials], cwd=root,
                               env=dict(os.environ, XDG_CONFIG_HOME=tmp, PATH=tmp + os.pathsep + os.environ['PATH']),
                               capture_output=True, text=True)
+        if hint:
+            assert hint in result.stderr, result.stderr
         if not result.returncode:
             expected = set(roles) or {'plan': {'plan','sources'}, 'deck': {'reader','audience','trim','sources'}, 'judge': {'judge'}}[phase]
             assert {path.stem for path in (root / out).iterdir()} == expected
@@ -82,7 +84,8 @@ exit 0
     for name in ['task.md', 'rubric.md']:
         (frozen / name).write_text(name)
         (frozen / (name + '.sha256')).write_text(sha256(name.encode()).hexdigest())
-    (frozen / 'result.json').write_text('{"contract":{"pages":2}}')
+    hashes = [sha256(name.encode()).hexdigest() for name in ['task.md', 'source.md', 'rubric.md']]
+    (frozen / 'result.json').write_text(json.dumps({'contract': {'pages': 2, 'inputs': hashes}}))
     images = ['A-001.webp', 'A-002.webp', 'B-001.webp', 'B-002.webp']
     for name in images:
         (root / name).write_bytes(webp)
@@ -113,6 +116,9 @@ exit 0
     for name in ['task.md', 'rubric.md']:
         (frozen / name).write_text('changed')
         assert run('judge', 'modified', *images) and not (root / 'modified').exists()
+        (frozen / (name + '.sha256')).write_text(sha256(b'changed').hexdigest())
+        assert run('judge', 'drift', *images) and not (root / 'drift').exists()
+        (frozen / (name + '.sha256')).write_text(sha256(name.encode()).hexdigest())
         (frozen / name).write_text(name)
     pi.write_text(header + 'case "$*" in *現場責任者*) exit 1;; esac\necho ok\n')
     assert run('deck', 'audience-failed', 'p1.webp', '--audience', '現場責任者')
@@ -130,6 +136,9 @@ while [ "$1" != --model ]; do shift; done
 echo "$2 $4"
 ''')
     assert not run('deck', 'defaults', 'p1.webp')
+    for selector in ['vision', 'vis']:
+        assert run('deck', 'short', 'p1.webp', flag='--model', model=selector, hint='mock/vision')
+        assert not (root / 'short').exists()
     assert run('judge', 'text-judge', *images, flag='--model', model='mock/text')
     assert run('deck', 'text-audience', 'p1.webp', roles=['audience'], model='mock/text')
     assert not (root / 'text-judge').exists() and not (root / 'text-audience').exists()
@@ -178,12 +187,18 @@ with TemporaryDirectory() as tmp:
     (root / 'image.webp').write_bytes(webp)
     (root / 'pi').write_text('''#!/bin/sh
 case "$*" in *--list-models*)
+    if [ -f mutate ]; then
+        for path in task.md rubric.md source.md; do echo changed > "$path"; done
+    fi
     for id in one two bad broken replace; do echo "mock $id 1M 32K yes yes"; done
     exit;;
 esac
 case "$*" in *--system-prompt*--append-system-prompt*) ;; *) exit 5;; esac
 while [ "$1" != --model ]; do shift; done
 case "$*" in *rubric.md*) exit 1;; esac
+if [ -f mutate ]; then
+    test "$(cat "${6#@}")" = test && test "$(cat "${7#@}")" = original || exit 7
+fi
 if [ "$2" = mock/bad ]; then echo '{"pages":[]}'; exit; fi
 if [ -f blank-reason ]; then echo '{"pages":[{"apiVersion":"slides/v1","kind":"page"}],"reason":" "}'; exit; fi
 for arg do prompt=$arg; done
@@ -217,9 +232,9 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
     for tool in ['pi', 'kumu']:
         (root / tool).chmod(0o700)
 
-    def arena(out, *models):
+    def arena(out, *models, extra=()):
         result = subprocess.run([sys.executable, script.with_name('arena.py'), *models,
-                               '--out', out, '--rubric', 'rubric.md', '--inputs', 'task.md', '--theme', 'white', '--pages', '1'],
+                               '--out', out, '--rubric', 'rubric.md', '--inputs', 'task.md', *extra, '--theme', 'white', '--pages', '1'],
                               cwd=root, env=dict(os.environ, XDG_CONFIG_HOME=tmp, IMAGE=str(root / 'image.webp'),
                                                  KUMU_HOME=tmp, KUMU_AUTHOR_NAME='example', KUMU_COPYRIGHT='private',
                                                  PATH=tmp + os.pathsep + os.environ['PATH']),
@@ -230,6 +245,18 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
                 assert b'Remove --retry-on-convergence' in result.stderr
         return result.returncode
 
+    (root / 'mutate').touch()
+    (root / 'source.md').write_text('original')
+    assert not arena('snapshot', '--models', 'mock/one', 'mock/two', extra=['source.md'])
+    (root / 'mutate').unlink()
+    expected = [b'test', b'original', b'original rubric']
+    snapshot = root / 'snapshot'
+    assert json.loads((snapshot / 'result.json').read_text())['contract']['inputs'] == [
+        sha256(content).hexdigest() for content in expected]
+    for name in ['task.md', 'rubric.md']:
+        assert (root / name).read_text().strip() == 'changed'
+        assert (snapshot / (name + '.sha256')).read_text() == sha256((snapshot / name).read_bytes()).hexdigest()
+        (root / name).write_bytes((snapshot / name).read_bytes())
     assert arena('solo', '--models', 'mock/one')
     (root / 'blank-reason').touch()
     assert arena('no-reason', '--models', 'mock/one', 'mock/two', '--no-self-review')
@@ -250,7 +277,8 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
     for number in ['1', '2', '3']:
         folder = root / 'default' / number
         inputs = json.loads((folder / 'review.json').read_text())['observations'][0].split()
-        assert inputs == ['mock/one', 'medium', '@' + str(root.resolve() / 'default/task.md'), *[
+        assert inputs[2].endswith('/task.md') and not Path(inputs[2][1:]).exists()
+        assert inputs == ['mock/one', 'medium', inputs[2], *[
             '@' + str(folder.resolve() / 'draft' / name) for name in ['response.json', 'lint.json', 'preview/1.webp']]]
         assert (folder / '001.json').read_bytes() == (folder / 'draft/001.json').read_bytes()
     assert not arena('raw', '--models', 'mock/one', 'mock/two', '--no-self-review')

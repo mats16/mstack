@@ -42,7 +42,11 @@ if not planning and not all(is_rendered_image(path) for path in args.inputs):
     parser.error('expected rendered page images')
 if args.arena:
     try:
-        pages = json.loads((args.arena / 'result.json').read_text())['contract']['pages']
+        contract = json.loads((args.arena / 'result.json').read_text())['contract']
+        pages = contract['pages']
+        hashes = contract['inputs']
+        if not isinstance(hashes, list) or len(hashes) < 2:
+            parser.error('missing task and rubric hashes')
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(f'invalid Arena result: {error}')
     groups = {}
@@ -60,9 +64,9 @@ selected = {role: args.model if args.model is not None else settings.get(role, a
 check_models(parser, selected.items())
 if args.arena:
     frozen = {path: path.read_bytes() for path in args.sources}
-    for path, data in frozen.items():
+    for path, expected in zip(args.sources, (hashes[0], hashes[-1])):
         digest = path.with_suffix('.md.sha256')
-        if not digest.is_file() or sha256(data).hexdigest() != digest.read_text():
+        if not digest.is_file() or sha256(frozen[path]).hexdigest() != expected or digest.read_text() != expected:
             parser.error(f'missing or modified Arena input: {path}')
 args.out.mkdir(parents=True, exist_ok=False)
 

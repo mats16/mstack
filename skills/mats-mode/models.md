@@ -21,6 +21,8 @@
 
 ## 保存と適用
 
+`review.py --model` に短縮名や部分一致の名前を渡していた場合は、`pi --list-models` に表示される `provider/model` 形式の完全な ID に置き換える。候補が複数でも自動選択しない。
+
 Arena のスキーマ修復はローカルで解決できない場合のみ、候補と同じモデル・推論レベルで初稿と修正版に各最大1回追加する。`--no-self-review` ならモデル修復も省く。失敗枠の再実行はその枠だけに通常の生成・修正費用がかかる。
 
 `/skill:setup-mstack` でユーザーごとに `~/.config/mstack/models.json` へ保存する。`XDG_CONFIG_HOME` が設定されていればその下の `mstack/models.json`。全項目省略可。`/skill:setup-mstack 初見役を親と同じに戻して` で `reader` だけを解除できる。例はこの ID が一覧にある場合のみ。

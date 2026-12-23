@@ -82,6 +82,10 @@ def check_models(parser, selected):
         parser.error(str(error))
     available = {f'{row[0]}/{row[1]}': row[-2:] for row in map(str.split, listing.splitlines()) if len(row) == 6}
     for role, model in selected:
-        thinking, images = available.get(model, ('no', 'no'))
+        if model not in available:
+            matches = [name for name in available if model.casefold() in name.casefold()]
+            hint = ', '.join(matches[:5]) or 'see pi --list-models'
+            parser.error(f'unknown selector for {role}: {model}; use an exact provider/model ID: {hint}')
+        thinking, images = available[model]
         if thinking != 'yes' or (role != 'plan' and images != 'yes'):
             parser.error(f'unavailable or incompatible model for {role}: {model}')
