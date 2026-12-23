@@ -19,9 +19,10 @@ phase_roles = ('plan', 'sources') if planning else ('reader', 'audience', 'trim'
 roles = args.recheck or phase_roles
 if not set(roles).issubset(phase_roles) or len(set(roles)) != len(roles):
     parser.error(f'choose distinct {args.phase} roles from: {", ".join(phase_roles)}')
-if 'sources' in roles and not args.sources:
+sources = args.sources if 'sources' in roles else []
+if 'sources' in roles and not sources:
     parser.error('--sources is required for the sources review')
-for path in args.inputs + args.sources:
+for path in args.inputs + sources:
     if not path.is_file() or not path.stat().st_size:
         parser.error(f'empty or missing: {path}')
 if not planning and any(p.suffix.lower() not in {'.webp', '.png', '.jpg', '.jpeg'} for p in args.inputs):
@@ -62,7 +63,7 @@ with ThreadPoolExecutor(max_workers=len(roles)) as pool:
     }
     pending = []
     for role in roles:
-        files = args.inputs + args.sources if role == 'sources' else args.inputs
+        files = args.inputs + sources if role == 'sources' else args.inputs
         pending.append(pool.submit(review, role, *tasks[role], files))
     for future in pending:
         future.result()

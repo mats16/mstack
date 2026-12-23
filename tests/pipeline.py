@@ -46,6 +46,14 @@ exit 0
         assert (root / directory / 'sources.md').read_text().splitlines() == expected + [
             '@' + str(root.resolve() / name) for name in sources]
     assert (root / 'after/trim.md').read_bytes() == (root / 'after/reader.md').read_bytes()
+    assert run('deck', 'invalid', 'plan.md')
+    assert not (root / 'invalid').exists()
+    sources.append('missing.md')
+    assert not run('plan', 'plan-only', 'plan.md', roles=['plan'])
+    assert not run('deck', 'images-only', 'p1.webp', roles=['reader', 'trim'])
+    assert run('deck', 'missing-source', 'p1.webp', roles=['reader', 'sources'])
+    assert not (root / 'missing-source').exists()
+    sources.pop()
     (root / 'fail-trim').touch()
     assert not run('deck', 'audience-only', 'p1.webp', '--audience', '現場責任者', roles=['audience'], with_sources=False)
     assert not run('deck', 'reader-only', 'p1.webp', 'p2.webp', roles=['reader'], with_sources=False)
@@ -60,7 +68,6 @@ exit 0
     assert run('deck', 'trim-only', 'p1.webp', roles=['trim'], with_sources=False)
     assert run('deck', 'partial', 'p1.webp')
     assert not (root / 'partial/trim.md').exists()
-    assert run('deck', 'invalid', 'plan.md')
     assert run('plan', 'before', 'plan.md')
     pi.write_text('#!/bin/sh\ncase "$*" in *現場責任者*) exit 1;; esac\necho ok\n')
     assert run('deck', 'audience-failed', 'p1.webp', '--audience', '現場責任者')
