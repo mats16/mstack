@@ -1,4 +1,7 @@
 """Offline check of the Pi input boundary and failure handling."""
+from base64 import b64decode
+import json
+from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
@@ -6,10 +9,12 @@ import sys
 from tempfile import TemporaryDirectory
 
 script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
+webp = b64decode('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA')
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
     pi = root / 'pi'
-    pi.write_text('''#!/bin/sh
+    header = '#!/bin/sh\ncase "$*" in *--list-models*) echo "mock main 1M 32K yes yes"; exit;; esac\n'
+    pi.write_text(header + '''case "$*" in *--system-prompt*--append-system-prompt*) ;; *) exit 5;; esac
 for arg do case "$arg" in @*) echo "$arg";; esac; done
 printf '%s\\n' "$@" >&2
 case "$*" in *配布版の説明を削れるか*) test -f fail-trim && exit 1;; esac
@@ -18,19 +23,22 @@ exit 0
     pi.chmod(0o700)
     sources = ['source.md', 'figure.png']
     for name in ['p1.webp', 'p2.webp', 'plan.md', *sources]:
-        (root / name).write_text('fixture')
+        (root / name).write_bytes(webp if name.endswith('.webp') else b'fixture')
 
-    def run(phase, out, *files, roles=(), with_sources=True):
-        cmd = [sys.executable, script, phase, '--model', 'test', '--out', out, '--inputs', *files]
-        if roles:
-            cmd.extend(['--recheck', *roles])
-        if with_sources:
-            cmd.extend(['--sources', *sources])
-        result = subprocess.run(cmd, cwd=root,
-                                env=dict(os.environ, PATH=tmp + os.pathsep + os.environ['PATH']),
-                                capture_output=True, text=True)
+    config = root / 'mstack/models.json'
+
+    def run(phase, out, *files, flag='--parent-model', model='mock/main', roles=(), with_sources=True):
+        materials = ['--recheck', *roles] if roles else []
+        if phase == 'judge':
+            materials.extend(['--arena', 'arena'])
+        elif with_sources:
+            materials.extend(['--sources', *sources])
+        result = subprocess.run([sys.executable, script, phase, flag, model, '--out', out,
+                               '--inputs', *files, *materials], cwd=root,
+                              env=dict(os.environ, XDG_CONFIG_HOME=tmp, PATH=tmp + os.pathsep + os.environ['PATH']),
+                              capture_output=True, text=True)
         if not result.returncode:
-            expected = set(roles) or ({'plan', 'sources'} if phase == 'plan' else {'reader', 'audience', 'trim', 'sources'})
+            expected = set(roles) or {'plan': {'plan','sources'}, 'deck': {'reader','audience','trim','sources'}, 'judge': {'judge'}}[phase]
             assert {path.stem for path in (root / out).iterdir()} == expected
             assert result.stderr.count('mats-mode の分担担当') == len(expected)
             assert result.stderr.count('配布版の説明を削れるか') == int('trim' in expected)
@@ -69,13 +77,327 @@ exit 0
     assert run('deck', 'partial', 'p1.webp')
     assert not (root / 'partial/trim.md').exists()
     assert run('plan', 'before', 'plan.md')
-    pi.write_text('#!/bin/sh\ncase "$*" in *現場責任者*) exit 1;; esac\necho ok\n')
+    frozen = root / 'arena'
+    frozen.mkdir()
+    for name in ['task.md', 'rubric.md']:
+        (frozen / name).write_text(name)
+        (frozen / (name + '.sha256')).write_text(sha256(name.encode()).hexdigest())
+    (frozen / 'result.json').write_text('{"contract":{"pages":2}}')
+    images = ['A-001.webp', 'A-002.webp', 'B-001.webp', 'B-002.webp']
+    for name in images:
+        (root / name).write_bytes(webp)
+    assert run('judge', 'one-group', *images[:2])
+    assert run('judge', 'missing-page', *images[:3])
+    assert run('judge', 'duplicate', *images[:3], images[2])
+    (root / images[0]).rename(root / 'named-author.webp')
+    (root / images[0]).symlink_to(root / 'named-author.webp')
+    (root / 'named-author.webp').write_text('not an image')
+    assert run('judge', 'invalid-image', *images)
+    assert run('deck', 'invalid-page', images[0], roles=['audience'])
+    for suffix, payload in [('png', b'\x89PNG\r\n\x1a\n'), ('jpg', b'\xff\xd8\xff'), ('webp', webp[:-1])]:
+        partial = root / f'A-001.{suffix}'
+        partial.write_bytes(payload)
+        assert run('judge', 'truncated', partial.name, *images[1:])
+        assert not (root / 'truncated').exists()
+    (root / 'named-author.webp').write_bytes(webp)
+    jpeg = b64decode('/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAyAP/bAEMACAQEBAQEBQUFBQUFBgYGBgYGBgYGBgYGBgcHBwgICAcHBwYGBwcICAgICQkJCAgICAkJCgoKDAwLCw4ODhERFP/EAEsAAQEAAAAAAAAAAAAAAAAAAAAHAQEAAAAAAAAAAAAAAAAAAAAAEAEAAAAAAAAAAAAAAAAAAAAAEQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgACAAIAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8Av4AP/9k=')
+    thumbnail = b'Exif\x00\x00' + jpeg
+    prefix = b'\xff\xd8\xff\xe1' + (len(thumbnail) + 2).to_bytes(2, 'big') + thumbnail
+    (root / 'A-001.jpg').write_bytes(prefix)
+    assert run('judge', 'thumbnail-only', 'A-001.jpg', *images[1:])
+    (root / 'A-001.jpg').write_bytes(prefix + jpeg[2:])
+    assert not run('judge', 'with-thumbnail', 'A-001.jpg', *images[1:])
+    assert not run('judge', 'blind', *reversed(images))
+    attached = (root / 'blind/judge.md').read_text().splitlines()
+    assert [Path(path).name for path in attached] == [*images, 'task.md', 'rubric.md']
+    for name in ['task.md', 'rubric.md']:
+        (frozen / name).write_text('changed')
+        assert run('judge', 'modified', *images) and not (root / 'modified').exists()
+        (frozen / name).write_text(name)
+    pi.write_text(header + 'case "$*" in *現場責任者*) exit 1;; esac\necho ok\n')
     assert run('deck', 'audience-failed', 'p1.webp', '--audience', '現場責任者')
     assert {path.name for path in (root / 'audience-failed').iterdir()} == {'reader.md', 'trim.md', 'sources.md'}
-    pi.write_text('#!/bin/sh\nexit 1\n')
+    config.parent.mkdir()
+    pi.write_text('''#!/bin/sh
+case "$*" in *--list-models*)
+    echo 'mock main 1M 32K yes yes'
+    echo 'mock text 1M 32K yes no'
+    echo 'mock vision 1M 32K yes yes'
+    exit 0;;
+esac
+printf '%s\\n' "$@" >&2
+while [ "$1" != --model ]; do shift; done
+echo "$2 $4"
+''')
+    assert not run('deck', 'defaults', 'p1.webp')
+    assert run('judge', 'text-judge', *images, flag='--model', model='mock/text')
+    assert run('deck', 'text-audience', 'p1.webp', roles=['audience'], model='mock/text')
+    assert not (root / 'text-judge').exists() and not (root / 'text-audience').exists()
+    assert (root / 'defaults/reader.md').read_text().strip() == 'mock/main medium'
+    config.write_text('{"budget":"large","plan":"mock/text","reader":"mock/vision"}')
+    assert not run('plan', 'outline', 'plan.md')
+    assert (root / 'outline/plan.md').read_text().strip() == 'mock/text medium'
+    assert not run('deck', 'custom', 'p1.webp')
+    assert (root / 'custom/reader.md').read_text().strip() == 'mock/vision high'
+    assert (root / 'custom/audience.md').read_text().strip() == 'mock/main high'
+    assert (root / 'custom/sources.md').read_text().strip() == 'mock/main medium'
+    assert not run('deck', 'override', 'p1.webp', flag='--model')
+    assert (root / 'override/reader.md').read_text().strip() == 'mock/main high'
+    config.write_text('{"budget":"small","sources":"mock/vision"}')
+    assert not run('deck', 'small', 'p1.webp')
+    assert (root / 'small/reader.md').read_text().strip() == 'mock/main low'
+    assert (root / 'small/sources.md').read_text().strip() == 'mock/vision low'
+    config.write_text('{"budget":"large","audience":"mock/vision"}')
+    assert not run('deck', 'extra', 'p1.webp', '--audience', 'CTO', roles=['audience'], with_sources=False)
+    assert [path.name for path in (root / 'extra').iterdir()] == ['audience.md']
+    assert (root / 'extra/audience.md').read_text().strip() == 'mock/vision high'
+    assert (root / 'custom/trim.md').read_text().strip() == 'mock/main medium'
+    config.write_text('{"arena":["mock/main","mock/main"],"judge":"mock/vision"}')
+    for flag in ['--model', '--parent-model']:
+        assert run('judge', 'empty', *images, flag=flag, model='') and not (root / 'empty').exists()
+    assert run('judge', 'single', 'p1.webp')
+    assert run('judge', 'wrong-input', 'p1.webp', 'plan.md')
+    assert not run('judge', 'judge', *images)
+    assert (root / 'judge/judge.md').read_text().strip() == 'mock/vision medium'
+    assert not run('judge', 'once', *images, flag='--model')
+    assert (root / 'once/judge.md').read_text().strip() == 'mock/main medium'
+    for invalid in ['{', '{"budget":"huge"}', '{"reader":"mock/text"}', '{"sources":"missing"}',
+                    '{"arena":["mock/main"]}', '{"judge":[]}', '{"typo":"mock/main"}']:
+        config.write_text(invalid)
+        assert run('deck', 'blocked', 'p1.webp') and not (root / 'blocked').exists()
+    config.write_text('{}')
+    pi.write_text(header + 'exit 1\n')
     assert run('plan', 'failed', 'plan.md')
     assert not list((root / 'failed').iterdir())
 print('review inputs and failure handling OK')
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    (root / 'task.md').write_text('test')
+    (root / 'rubric.md').write_text('original rubric')
+    (root / 'image.webp').write_bytes(webp)
+    (root / 'pi').write_text('''#!/bin/sh
+case "$*" in *--list-models*)
+    for id in one two bad broken replace; do echo "mock $id 1M 32K yes yes"; done
+    exit;;
+esac
+case "$*" in *--system-prompt*--append-system-prompt*) ;; *) exit 5;; esac
+while [ "$1" != --model ]; do shift; done
+case "$*" in *rubric.md*) exit 1;; esac
+if [ "$2" = mock/bad ]; then echo '{"pages":[]}'; exit; fi
+if [ -f blank-reason ]; then echo '{"pages":[{"apiVersion":"slides/v1","kind":"page"}],"reason":" "}'; exit; fi
+for arg do prompt=$arg; done
+case "$prompt" in *mock-schema*) :;; *) exit 3;; esac
+case "$prompt" in スキーマ修復*)
+    echo '{"apiVersion":"slides/v1","kind":"page","title":"repaired"}'
+    exit;;
+esac
+case "$prompt" in 自己修正*)
+    case "$2" in
+        mock/broken) echo '{"observations":["bad"],"changes":{"0":{}}}'; exit;;
+        mock/two) echo '```json'; echo '{"observations":["fix"],"changes":{"1":{"apiVersion":"slides/v1","kind":"page","title":"fixed"}}}'; echo '```'; exit;;
+        mock/replace) echo '{"observations":["fix"],"changes":{"1":{"apiVersion":"slides/v1","kind":"page","citation":"changed","speakerNotes":"changed"}}}'; exit;;
+    esac
+    echo '{"observations":["'"$2 $4 $6 $7 $8 $9"'"],"changes":{}}'
+    exit;;
+esac
+strategy=$(echo "$prompt" | sed -n 's/^戦略 \\([a-z]*\\):.*/\\1/p')
+if [ "$strategy" = executive ] && [ -f fail-third ]; then exit 1; fi
+kind=table
+case "$prompt" in *visual*一緒に設計*) kind=flow;; esac
+echo '{"pages":[{"apiVersion":"slides/v1","kind":"page","body":[{"type":"row","items":[{"type":"'"$kind"'"}]}]}],"reason":"'"$2 $4 $strategy"'"}'
+''')
+    (root / 'kumu').write_text('''#!/bin/sh
+test -d "$KUMU_HOME" && test -z "$KUMU_AUTHOR_NAME" && test -z "$KUMU_COPYRIGHT" || exit 3
+if [ "$1" = schema ]; then echo mock-schema; exit; fi
+if [ "$1" = lint ] && grep -Eq 'invalid|backgroundColors' 001.json; then echo '001.json.body: invalid' >&2; exit 2; fi
+if [ "$1" = lint ] && [ -f review.json ] && [ -f ../../reject ]; then exit 1; fi
+if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
+''')
+    for tool in ['pi', 'kumu']:
+        (root / tool).chmod(0o700)
+
+    def arena(out, *models):
+        result = subprocess.run([sys.executable, script.with_name('arena.py'), *models,
+                               '--out', out, '--rubric', 'rubric.md', '--inputs', 'task.md', '--theme', 'white', '--pages', '1'],
+                              cwd=root, env=dict(os.environ, XDG_CONFIG_HOME=tmp, IMAGE=str(root / 'image.webp'),
+                                                 KUMU_HOME=tmp, KUMU_AUTHOR_NAME='example', KUMU_COPYRIGHT='private',
+                                                 PATH=tmp + os.pathsep + os.environ['PATH']),
+                              capture_output=True)
+        if (root / out / 'result.json').is_file():
+            assert b'mock/' not in result.stdout + result.stderr
+            if result.returncode and 'Failed slots:' in result.stderr.decode():
+                assert b'Remove --retry-on-convergence' in result.stderr
+        return result.returncode
+
+    assert arena('solo', '--models', 'mock/one')
+    (root / 'blank-reason').touch()
+    assert arena('no-reason', '--models', 'mock/one', 'mock/two', '--no-self-review')
+    assert json.loads((root / 'no-reason/result.json').read_text())['failed'] == ['1', '2']
+    (root / 'blank-reason').unlink()
+    assert not (root / 'no-reason/1/response.json').exists()
+    assert arena('failed-replay', '--models', 'mock/one', 'mock/two', '--drafts', 'no-reason')
+    assert not (root / 'failed-replay/1/response.json').exists()
+    (root / 'no-reason/1/pending.json').rename(root / 'no-reason/1/response.json')
+    assert arena('old-failed', '--models', 'mock/one', 'mock/two', '--drafts', 'no-reason')
+    assert not (root / 'old-failed').exists()
+    assert not arena('default', '--parent-model', 'mock/one')
+    (root / 'rubric.md').write_text('new rubric')
+    assert (root / 'default/rubric.md').read_text() == 'original rubric'
+    assert (root / 'default/rubric.md.sha256').read_text() == sha256(b'original rubric').hexdigest()
+    assert 'mock/one medium' in (root / 'default/3/response.json').read_text()
+    assert not (root / 'default/retry').exists()
+    for number in ['1', '2', '3']:
+        folder = root / 'default' / number
+        inputs = json.loads((folder / 'review.json').read_text())['observations'][0].split()
+        assert inputs == ['mock/one', 'medium', '@' + str(root.resolve() / 'default/task.md'), *[
+            '@' + str(folder.resolve() / 'draft' / name) for name in ['response.json', 'lint.json', 'preview/1.webp']]]
+        assert (folder / '001.json').read_bytes() == (folder / 'draft/001.json').read_bytes()
+    assert not arena('raw', '--models', 'mock/one', 'mock/two', '--no-self-review')
+    assert not (root / 'raw/1/review.json').exists()
+    assert not arena('replay', '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+    assert 'fixed' in (root / 'replay/2/001.json').read_text()
+    assert (root / 'replay/2/draft/001.json').read_bytes() == (root / 'raw/2/001.json').read_bytes()
+    replay_args = ['--models', 'mock/one', 'mock/two', '--drafts', 'replay']
+    original = root / 'replay/2/draft/response.json'
+    assert original.read_bytes() != (root / 'replay/2/response.json').read_bytes()
+    assert not arena('reviewed', *replay_args)
+    assert (root / 'reviewed/2/draft/response.json').read_bytes() == original.read_bytes()
+    saved = original.rename(root / 'saved-draft')
+    assert arena('no-fallback', *replay_args)
+    assert json.loads((root / 'no-fallback/result.json').read_text())['failed'] == ['2']
+    saved.rename(original)
+    assert not arena('newly-present', *replay_args, '--retry-failed', 'no-fallback')
+    (root / 'redirect').symlink_to(root)
+    for source in ['redirect/replay', 'redirect/raw/../replay', 'redirect/../replay']:
+        assert arena('ancestor', '--models', 'mock/one', 'mock/two', '--drafts', source)
+        assert not (root / 'ancestor').exists()
+    for number, target in enumerate([original, original.parent, original.parent.parent,
+                                     root / 'replay/result.json', root / 'replay']):
+        saved = target.rename(root / 'saved-path')
+        target.symlink_to(saved)
+        out = f'symlink-{number}'
+        assert arena(out, *replay_args) and not (root / out).exists()
+        target.unlink()
+        saved.rename(target)
+    legacy = root / 'legacy/1'
+    legacy.mkdir(parents=True)
+    (legacy / 'response.json').write_bytes(original.read_bytes())
+    (root / 'legacy/2').mkdir()
+    legacy_file = root / 'legacy/2/response.json'
+    legacy_file.write_bytes(original.read_bytes())
+    assert not arena('legacy-ok', '--models', 'mock/one', 'mock/two', '--drafts', 'legacy')
+    legacy_file.unlink()
+    legacy_file.symlink_to(root / 'absent')
+    assert arena('dangling', '--models', 'mock/one', 'mock/two', '--drafts', 'legacy')
+    assert not (root / 'dangling').exists()
+    legacy_file.unlink()
+    legacy_file.mkdir()
+    assert arena('nonfile', '--models', 'mock/one', 'mock/two', '--drafts', 'legacy')
+    assert not (root / 'nonfile').exists()
+    (root / 'legacy/result.json').write_text('{"contract":{"self_review":"false"}}')
+    assert arena('bad-layout', '--models', 'mock/one', 'mock/two', '--drafts', 'legacy')
+    assert not (root / 'bad-layout').exists()
+    assert arena('broken', '--models', 'mock/broken', 'mock/two')
+    assert (root / 'broken/1/draft/preview/1.webp').exists()
+    assert not (root / 'broken/1/preview').exists()
+    assert (root / 'broken/2/preview/1.webp').exists()
+    assert not arena('review-recovery', '--models', 'mock/one', 'mock/two', '--drafts', 'broken')
+    (root / 'reject').touch()
+    assert arena('invalid-edit', '--models', 'mock/one', 'mock/two')
+    assert (root / 'invalid-edit/2/draft/preview/1.webp').exists()
+    assert not (root / 'invalid-edit/2/response.json').exists()
+    assert not (root / 'invalid-edit/2/repair.json').exists()
+    (root / 'reject').unlink()
+    example = root / 'raw/2/response.json'
+    data = json.loads(example.read_text())
+    data['pages'][0]['body'] = [{'type': 'row', 'items': [{'type': 'bars', 'caption': 'two\nlines'}]}]
+    data['pages'][0]['areas'] = {'image': [{'type': 'stack', 'items': [
+        {'type': 'table', 'backgroundColors': [[0, 2, 'ACCENT']]}]}]}
+    example.write_text(json.dumps(data))
+    assert not arena('local', '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+    local = root / 'local/2/draft'
+    assert not (local / 'repair.json').exists()
+    local_page = json.loads((local / '001.json').read_text())
+    assert local_page['body'][0]['items'][0]['caption'] == 'two lines'
+    assert local_page['areas']['image'][0]['items'] == [{'type': 'table'}]
+    data['pages'][0]['title'] = 'invalid'
+    example.write_text(json.dumps(data))
+    assert not arena('repair', '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+    repaired = json.loads((root / 'repair/2/draft/001.json').read_text())
+    assert repaired['title'] == 'repaired'
+    assert (root / 'repair/2/draft/lint-1.stderr').exists()
+    data['pages'][0]['body'] = [{'type': 'row', 'items': None}, {'type': 'table', 'backgroundColors': None}]
+    example.write_text(json.dumps(data))
+    assert not arena('nullable', '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+    assert (root / 'nullable/2/draft/repair.json').exists()
+    data['pages'][0]['citation'] = 'retain this source'
+    example.write_text(json.dumps(data))
+    assert arena('lost-source', '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+    assert not (root / 'lost-source/2/draft/preview').exists()
+    data.pop('reason', None)
+    data['pages'][0] = dict(apiVersion='slides/v1', kind='page', title='invalid', authorNotes=['private'])
+    example.write_text(json.dumps(data))
+    assert arena('schema-notes', '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+    assert (root / 'schema-notes/2/draft/repair.json').exists()
+    del data['pages'][0]['title']
+    example.write_text(json.dumps(data))
+    assert arena('visual-notes', '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+    assert (root / 'visual-notes/2/review.json').exists() and not (root / 'visual-notes/2/preview').exists()
+    for name, block in [('background', {'background': {'src': 'local.png'}}),
+                        ('area-image', {'areas': {'image': [{'type': 'image', 'src': 'local.png'}]}}),
+                        ('nested', {'body': [{'type': 'stack', 'items': [{'type': 'code', 'src': 'local.txt'}]}]})]:
+        data['pages'][0] = dict(apiVersion='slides/v1', kind='page', **block)
+        example.write_text(json.dumps(data))
+        assert arena(name, '--models', 'mock/one', 'mock/two', '--drafts', 'raw')
+        assert not (root / name / '2/draft/lint.json').exists()
+    data['pages'][0] = dict(apiVersion='slides/v1', kind='page', citation='original', speakerNotes='original')
+    example.write_text(json.dumps(data))
+    assert arena('substitution', '--models', 'mock/one', 'mock/replace', '--drafts', 'raw')
+    assert (root / 'substitution/2/review.json').exists() and not (root / 'substitution/2/preview').exists()
+    assert arena('missing', '--models', 'mock/one', 'mock/one', 'mock/one', '--drafts', 'raw')
+    (root / 'raw/3').mkdir()
+    (root / 'raw/3/response.json').write_bytes(example.read_bytes())
+    example.write_text('{}')
+    replay = ['--models', 'mock/one', 'mock/one', 'mock/one', '--drafts', 'raw', '--retry-failed', 'missing']
+    assert arena('drift', *replay) and not (root / 'drift').exists()
+    example.write_text(json.dumps(data))
+    assert not arena('restored', *replay) and (root / 'restored/3/response.json').exists()
+    assert not arena('fixed-round', '--models', 'mock/one', 'mock/two', '--count', '2')
+    assert arena('wrong-order', '--models', 'mock/two', 'mock/one', '--retry-failed', 'fixed-round')
+    assert arena('none', '--models', 'mock/one', 'mock/two', '--retry-failed', 'fixed-round')
+    assert not (root / 'none').exists()
+    (root / 'fail-third').touch()
+    assert arena('interrupted', '--models', 'mock/one', 'mock/two', 'mock/one')
+    assert json.loads((root / 'interrupted/result.json').read_text())['failed'] == ['3']
+    (root / 'fail-third').unlink()
+    assert not arena('retried', '--models', 'mock/one', 'mock/two', 'mock/one', '--retry-failed', 'interrupted')
+    assert not (root / 'retried/1').exists() and not (root / 'retried/2').exists()
+    assert 'mock/one medium executive' in (root / 'retried/3/response.json').read_text()
+    assert not arena('converged', '--parent-model', 'mock/one', '--purpose', 'explain', '--retry-on-convergence')
+    for folder, strategy in [('1', 'narrative'), ('2', 'visual'), ('3', 'analytical'), ('retry', 'executive')]:
+        assert strategy in (root / 'converged' / folder / 'response.json').read_text()
+    for scope in ['full', 'story']:
+        assert not arena(scope, '--parent-model', 'mock/one', '--scope', scope, '--retry-on-convergence')
+        assert not (root / scope / 'retry').exists()
+    config = root / 'mstack/models.json'
+    config.parent.mkdir()
+    config.write_text('{"budget":"large","arena":["mock/two","mock/one"],"judge":"mock/one"}')
+    assert not arena('saved', '--parent-model', 'mock/one')
+    assert 'mock/two high' in (root / 'saved/1/response.json').read_text()
+    assert arena('mismatch', '--parent-model', 'mock/one', '--count', '3')
+    assert not (root / 'mismatch').exists()
+    assert not arena('round', '--models', 'mock/one', 'mock/two')
+    assert 'mock/one high' in (root / 'round/1/response.json').read_text()
+    assert arena('round', '--models', 'mock/one', 'mock/two')
+    assert arena('partial', '--models', 'mock/bad', 'mock/two')
+    config.write_text('{"arena":["mock/two","mock/missing"]}')
+    assert arena('unavailable', '--parent-model', 'mock/one') and not (root / 'unavailable').exists()
+    assert not (root / 'partial/1/preview').exists()
+    for folder in ['round/1', 'round/2', 'partial/2']:
+        assert (root / folder / '001.json').is_file()
+        assert (root / folder / 'preview/1.webp').is_file()
+print('arena isolation and dropout handling OK')
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp)

@@ -5,6 +5,10 @@
 1. 構成が決まったら、依頼と合意を含む plan.md を用意。出典名だけでは照合できない。出所・日付・該当箇所がわかる原文抜粋と、判断に使った原図や表の画像を両段階の出典役に渡す。渡せなかった素材は親が確認する。構成と原典を並行照合。審査中も仮データでの試作や別の章の調査は進めてよい。重大な抜けや裏付けのない主張を解消してから該当頁を確定する。
 2. 初稿が揃ったら新規出力先に全頁を描画。入力順と枚数を deck.json と照合。委任前に親が画像上の既定の署名・フッターも配布条件と照合し、対象外の情報があれば除いて再描画する。初見役と推敲役にはそれぞれ全頁画像だけ、[想定聴講者](../../mats-review/audience.md) には全頁画像と合意済みの立場・予備知識だけ、出典役には同じ画像と原典を渡す。親が別にノートとリンクを照合し、[日本語](../../mats-japanese/SKILL.md) と全体の構成を検査する。
 
+[モデル選択ガイド](../models.md) に従い、通常は `--parent-model` で役別設定を反映する。今回だけ全役に同じモデルを明示指定されたときのみ `--model` に替える。推論予算はどちらも保存値を使う。
+
+Pi では各コマンドを直接実行し、固定時間待ちやバックグラウンド起動はしない。Arena は構成レビューの指摘を反映してから起動する。
+
 聴講者は実際の参加者から主対象を一つ選ぶ。`--audience` には担当業務と専門領域を記し、紹介する製品の利用経験は分かる場合だけ別に添える。肩書だけで知識や権限を決めない。例：
 
 - テックリード：現行処理を知り、変更と運用を担当する。
@@ -17,16 +21,16 @@
 初回は Bash で、描画後に deck.json の頁順・枚数と照合した全画像を配列に明記する。以下は3枚の例。追加レビューでも同じシェルの配列を使い、ファイル名順で集め直さない。
 
 ```bash
-python3 "$P/review.py" plan --model "$MODEL" --out agents/plan-1 --inputs plan.md --sources source/article.md source/figure.png
+python3 "$P/review.py" plan --parent-model "$MODEL" --out agents/plan-1 --inputs plan.md --sources source/article.md source/figure.png
 images=(preview/p1.webp preview/p2.webp preview/p3.webp)
-python3 "$P/review.py" deck --audience "倉庫の現場責任者。現行の検品手順は知っている" --model "$MODEL" --out agents/deck-1 --inputs "${images[@]}" --sources source/article.md source/figure.png
+python3 "$P/review.py" deck --audience "倉庫の現場責任者。現行の検品手順は知っている" --parent-model "$MODEL" --out agents/deck-1 --inputs "${images[@]}" --sources source/article.md source/figure.png
 ```
 
 追加の立場はホストの独立委任か、Pi でその立場だけに絞って確認する。立場ごとに属性と出力先を変える。
 
 ```bash
 : "${images[0]:?初回の確認済み画像配列が必要です}"
-python3 "$P/review.py" deck --recheck audience --audience "${AUDIENCE:?立場を指定}" --model "$MODEL" --out agents/audience-2 --inputs "${images[@]}"
+python3 "$P/review.py" deck --recheck audience --audience "${AUDIENCE:?立場を指定}" --parent-model "$MODEL" --out agents/audience-2 --inputs "${images[@]}"
 ```
 
 --audience の例は案件に合わせて置き換え、正解や内部メモを含めない。属性不明なら省略し、audience.md で対象を特定できたか確認する。出力先は毎回新しくする。終了コードをパイプで隠さず、全役の終了と回答内容を確認。ホストの独立委任で代替する場合も同じ入力境界を守る。禁止・利用不能・失敗なら未実施の役割と理由を残し、親が同じ観点で点検。別モデルへ勝手に切り替えない。
@@ -46,8 +50,8 @@ python3 "$P/review.py" deck --recheck audience --audience "${AUDIENCE:?立場を
 
 ```bash
 images=(revised/p1.webp revised/p2.webp revised/p3.webp)
-python3 "$P/review.py" deck --recheck reader --model "$MODEL" --out agents/deck-2 --inputs "${images[@]}"
-python3 "$P/review.py" deck --recheck reader sources --model "$MODEL" --out agents/deck-2b --inputs "${images[@]}" --sources source/article.md source/figure.png
+python3 "$P/review.py" deck --recheck reader --parent-model "$MODEL" --out agents/deck-2 --inputs "${images[@]}"
+python3 "$P/review.py" deck --recheck reader sources --parent-model "$MODEL" --out agents/deck-2b --inputs "${images[@]}" --sources source/article.md source/figure.png
 ```
 
 例は別々のケース。再審査は原則各段階で一巡。親が同じ問いへの新旧の答えを比較し、必須の確認が済み、判断に響く誤読・誤り・漏えい・読めない箇所がなければ終了する。新たな任意指摘だけで次の巡に入らない。件数の減少や再指摘がないことだけでは閉じない。

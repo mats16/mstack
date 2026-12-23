@@ -19,7 +19,8 @@ for source in skills.rglob("*.md"):
         assert (source.parent / target).is_file(), (source, target)
 for index in (root / "README.md", mode / "SKILL.md"):
     links = {(index.parent / path).resolve() for path in re.findall(r"\]\(([^)]+\.md)\)", index.read_text()) if "://" not in path}
-    assert not (missing := (principles | books) - links), (index, missing)
+    required = principles | books | {mode / 'models.md', mode / 'pipelines/arena.md', skills / 'setup-mstack/SKILL.md'}
+    assert not (missing := required - links), (index, missing)
     assert all(link.is_file() for link in links), index
 print(len(principles), "principles,", len(books), "playbooks")
 
