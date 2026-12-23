@@ -18,7 +18,7 @@ def check(folder):
     assert len(images) >= 4, images
     calls = [str(e["args"]) for e in events if e["type"] == "tool_execution_start"
              and e["toolCallId"] in successful and e["toolName"] in ("read", "bash", "write", "edit")]
-    for step in ["produce.md", "mats-brief", "deliver.md", "mats-reflect", "mats-evidence", "decision.md", "mats-story", "mats-design", "mats-review", "kumu render", "kumu html"]:
+    for step in ["produce.md", "mats-brief", "deliver.md", "/reflect/SKILL.md", "mats-evidence", "decision.md", "mats-story", "mats-design", "mats-review", "kumu render", "kumu html"]:
         assert any(step in call for call in calls), step
     # A shell call may write the plan before a later lint failure.
     trace = "\n".join(str(e["args"]) for e in events if e["type"] == "tool_execution_start")
