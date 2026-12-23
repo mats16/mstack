@@ -1,0 +1,106 @@
+# mstack
+
+Pi で日本語の提案、解説、比較報告、計画を作るためのスキル集。作業する案件フォルダから起動します。Pi と Kumu CLI（検証版 0.11.3）を使用します。
+
+```sh
+pi --skill ~/Projects/mstack/skills --model isaac/system.ai.claude-opus-5-5 --thinking medium
+```
+
+Pi で例えば次のように依頼します。
+
+> /skill:mats-mode 試験記録.md をもとに、部長会で次の試験を承認するか決めるための資料を4枚で作って。社内用。ローカルで完成まで。
+
+GitHub からは `pi install git:github.com/mats16/mstack` で導入できます。常時使う場合は Pi のローカルパッケージとして `pi install ~/Projects/mstack` でも導入できます。外部サービスへの公開や共有は別の依頼が必要です。
+
+## 案件をどう進めるか
+
+[mats-mode](skills/mats-mode/SKILL.md) は依頼の種類と読者に応じて作業の開始位置と終了条件を決めます。Pi では明示的に呼び出します。
+
+| 依頼 | 開く手順 | 終了位置 |
+|---|---|---|
+| 新規・調査・構成相談 | [案件を完成させる](skills/mats-mode/playbooks/produce.md) | 依頼された段階。構成案までなら描画しない |
+| 続き・質問・修正 | [途中再開と納品後の変更](skills/mats-mode/playbooks/revise.md) | 理由を聞かれたら回答のみ。訂正なら影響先も検証 |
+| 批評・仕上げ | [検証と引き渡し](skills/mats-mode/playbooks/deliver.md) | 批評なら指摘まで。制作なら再出力と振り返りまで |
+| やり方の見直し | [振り返り](skills/mats-reflect/SKILL.md) | 今回限りの修正と、別案件でも効く改善を選別 |
+
+作業を委任できるときの [分担ルール](skills/mats-mode/worker.md) は、初見の読者に正解が伝わらないよう、役割ごとに渡す情報を分けます。
+
+## 作業順を決める基準
+
+[案件把握](skills/mats-brief/SKILL.md) で資料の種類、読者、問い、読後の行動を整理します。新規資料で読者や用途が未指定なら、原文を確認してから一案を示し、返答を待ちます。指定済みの事項は聞き直しません。判断を任された場合や明示された一括実行では、仮定を記録して進めます。[調査](skills/mats-evidence/SKILL.md) と試作の順序や並列化はエージェントが選びます。たとえば回答を待つ間に原文を確認でき、構成を審査している間に図の読みやすさを試せます。
+
+## Pipelines
+
+[スライド制作](skills/mats-mode/pipelines/slides.md) では、構成案と出典、描画画像と出典を二段階で確認します。許可された案件では Python 3 から Pi を初回の一巡で4回呼びます。再審査は段階ごとに2回追加されます。親と同じモデルで初見役は medium、他は low。委任しない場合は自己点検と記録します。
+
+## Principles（判断の原則）
+
+- [配布先で情報を分ける](skills/principle-separate-audiences/SKILL.md) — 発言、出典、署名の扱いを決める。
+- [読み手の問いから始める](skills/principle-reader-first/SKILL.md) — 新規作成・読者変更時に、読後の判断や操作を決める。
+- [根拠の範囲で言い切る](skills/principle-bound-claims/SKILL.md) — 提案や調査で観測と推論が混ざるとき、主張の強さを決める。
+- [数字の意味を確かめる](skills/principle-explain-the-number/SKILL.md) — 率・差・順位・合否を示すとき、分母と境界を検算する。
+- [関係を図で見せる](skills/principle-show-relationships/SKILL.md) — 仕組み、構成、推移、比較を図表にするときに表現を選ぶ。
+- [完成物で確かめる](skills/principle-verify-the-result/SKILL.md) — 納品前と修正後に、読み手が実際に受け取る形式で検証する。
+
+## Playbooks（目的別の手順）
+
+- [記事・発表を解説する](skills/mats-mode/playbooks/article.md) — 一本の原文や SNS のリンクを読者の実践につなげる。
+- [承認を求める](skills/mats-mode/playbooks/decision.md) — 提案を採るか、どこまで進めるかを決める
+- [同じ条件で比較する](skills/mats-mode/playbooks/comparison.md) — 選択肢の違いや検証結果を理解する
+- [一例を最後まで追う](skills/mats-mode/playbooks/explain.md) — 仕組みを理解し、操作を再現する
+- [実行できる計画にする](skills/mats-mode/playbooks/plan.md) — 施策の進め方や実習の段取りを決める
+
+## Skills（工程別の入口）
+
+| 入口 | 使う場面 |
+|---|---|
+| [mats-mode](skills/mats-mode/SKILL.md) | 目的を整理し、判断・比較・解説・計画から進め方を選ぶ |
+| [mats-brief](skills/mats-brief/SKILL.md) | 前回の判断、対象読者、使える資料を整理する |
+| [mats-prototype](skills/mats-prototype/SKILL.md) | 代表ページを実際に描き、読者の問いで選ぶ |
+| [mats-reader](skills/mats-reader/SKILL.md) | 配布版だけから判断と誤読を復元する |
+| [mats-reflect](skills/mats-reflect/SKILL.md) | 指摘の原因と次回の対応先を決める |
+| [mats-evidence](skills/mats-evidence/SKILL.md) | 原典、計算、共有範囲だけ確認する |
+| [mats-story](skills/mats-story/SKILL.md) | 構成案や日本語を直す |
+| [mats-design](skills/mats-design/SKILL.md) | 図表の選択、JSON と CSS、描画 |
+| [mats-japanese](skills/mats-japanese/SKILL.md) | 日本語、翻訳、表記を通読して直す |
+| [mats-diagram](skills/mats-diagram/SKILL.md) | 図の種類と全頁の流れを決める |
+| [mats-review](skills/mats-review/SKILL.md) | 既存の資料を編集せずに点検する |
+
+[ai-desktools](https://github.com/mats16/ai-desktools/tree/8e99259) の準備、構成照合、長編の代表3枚、全体点検を、[Cursor pstack](https://github.com/cursor/plugins/tree/48669ee/pstack) のように入口と単独でも使える専門スキルに分けました。Documents の旧 recipes のうち顧客向け情報管理、経営判断、図解、技術解説、モデル評価、計画、実習などの判断基準を取り込みました。判断基準は原則、作業方法は専門スキル、目的別の進行はプレイブックに直接記載しています。外部カタログの登録や読込は不要です。
+
+作業用の plan.md には依頼との対応と検証結果を残します。配布するファイルは個別に選んでください。スキルはエージェント向けの指示で、工程を強制する実行エンジンではありません。
+
+## 進め方の根拠
+
+[automate-me](https://github.com/cursor/plugins/blob/48669ee/pstack/skills/automate-me/SKILL.md) に従い、作業上の判断を [どの指摘から採ったか](tests/conventions.md) を整理しました。進め方を更新するときは、例えば次のように依頼します。
+
+> /skill:mats-reflect 今回の指摘のうち、別の案件でも繰り返したものと、今回限りのものを分けて。変更は提案まで。
+
+## 同じ条件で再試行する
+
+このフォルダで以下を実行します。モデル利用料が発生します。ログには入力とツールの出力が含まれるため、架空の例を使い、共有しないでください。
+
+```sh
+set -e
+root="$PWD"
+work=$(mktemp -d)
+cd "$work"
+kumu skills --out "$work/kumu"
+for i in A B; do
+  mkdir "$i"
+  (cd "$i" && KUMU_HOME="$PWD/home" pi -ne --no-mcp -nc -ns --skill "$root/skills" \
+    --model isaac/system.ai.claude-opus-5-5 --thinking medium --no-session --mode json \
+    -p "/skill:mats-mode $(cat "$root/tests/brief.md") 確認不要の一括実行。作業はカレント内のみ。Kumu 例は ../kumu/kumu-slides/examples を参照可。外部アクセス・委任なし。" > "../$i.log")
+done
+python3 "$root/tests/check.py" A B
+```
+
+[検証記録](tests/results.md) の観点で最後に画像を見ます。自動チェックはモデル設定・工程の痕跡・成果物・主な用語・lint を対象とし、読み手の理解や数値の意味は判定しません。
+
+## 実行費用なしで確認する
+
+`python3 tests/catalog.py` は原則とプレイブックへの導線、リンク切れ、外部ルールへの再依存を検出します。`python3 tests/pipeline.py` は Pi の代役を使い、初見役に原典を渡さないこと、失敗時に成功扱いしないこと、記録を上書きしないこと、記事の出典重複を検出できることを検査します。
+
+## License
+
+[MIT](LICENSE)
