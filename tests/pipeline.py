@@ -22,7 +22,9 @@ with TemporaryDirectory() as tmp:
                               capture_output=True).returncode
 
     assert not run('plan', 'before', 'plan.md')
-    assert not run('deck', 'after', 'p1.webp', 'p2.webp')
+    assert not run('deck', 'after', 'p1.webp', 'p2.webp', '--audience', '現場責任者')
+    assert not (root / 'before/audience.md').exists()
+    assert (root / 'after/audience.md').read_bytes() == (root / 'after/reader.md').read_bytes()
     for directory, role, names in [('before', 'plan', ['plan.md']), ('after', 'reader', ['p1.webp', 'p2.webp'])]:
         expected = ['@' + str(root.resolve() / name) for name in names]
         assert (root / directory / (role + '.md')).read_text().splitlines() == expected
@@ -30,6 +32,9 @@ with TemporaryDirectory() as tmp:
             '@' + str(root.resolve() / name) for name in sources]
     assert run('deck', 'invalid', 'plan.md')
     assert run('plan', 'before', 'plan.md')
+    pi.write_text('#!/bin/sh\ncase "$*" in *現場責任者*) exit 1;; esac\necho ok\n')
+    assert run('deck', 'partial', 'p1.webp', '--audience', '現場責任者')
+    assert {path.name for path in (root / 'partial').iterdir()} == {'reader.md', 'sources.md'}
     pi.write_text('#!/bin/sh\nexit 1\n')
     assert run('plan', 'failed', 'plan.md')
     assert not list((root / 'failed').iterdir())

@@ -31,7 +31,7 @@ GitHub からは `pi install git:github.com/mats16/mstack` で導入できます
 
 ## Pipelines
 
-[スライド制作](skills/mats-mode/pipelines/slides.md) では、構成案と出典、描画画像と出典を二段階で確認します。許可された案件では Python 3 から Pi を初回の一巡で4回呼びます。再審査は段階ごとに2回追加されます。親と同じモデルで初見役は medium、他は low。委任しない場合は自己点検と記録します。
+[スライド制作](skills/mats-mode/pipelines/slides.md) では、構成案と出典、描画画像と出典を二段階で確認します。許可された案件では Python 3 から Pi を初回の一巡で5回呼びます。制作前は2件、描画後は初見・想定聴講者・出典の3件です。親と同じモデルで初見役と聴講者役は medium、他は low。委任しない場合は自己点検と記録します。
 
 ## Principles（判断の原則）
 
