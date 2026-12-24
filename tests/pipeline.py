@@ -463,14 +463,15 @@ print('article citations OK')
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
-    (root / 'deck.json').write_text('{"name":"試験","pages":["cover.json","page.json"]}')
-    (root / 'cover.json').write_text('{"title":"記載がない"}')
+    (root / 'deck.json').write_text('{"name":"試験","pages":["表紙.json","page.json"]}')
+    (root / '表紙.json').write_text('{"title":"記載がない"}')
     (root / 'page.json').write_text(json.dumps({'rows': [['不明', '確認\n中']], 'speakerNotes': 'とみられる'}))
-    cmd = [sys.executable, script.with_name('customer.py'), root / 'deck.json']
-    env = dict(os.environ, LC_ALL='C', PYTHONUTF8='0', PYTHONCOERCECLOCALE='0', PYTHONIOENCODING='utf-8')
-    result = subprocess.run(cmd, capture_output=True, text=True, env=env)
-    assert result.returncode == 1 and 'p1 cover.json　記載がない' in result.stderr
+    cmd = [sys.executable, '-X', 'utf8', script.with_name('customer.py'), root / 'deck.json']
+    env = dict(os.environ, LC_ALL='C', PYTHONUTF8='0', PYTHONCOERCECLOCALE='0')
+    env.pop('PYTHONIOENCODING', None)
+    result = subprocess.run(cmd, capture_output=True, encoding='utf-8', env=env)
+    assert result.returncode == 1 and 'p1 表紙.json　記載がない' in result.stderr
     assert 'p2 page.json　不明、確認中、とみられる' in result.stderr
-    (root / 'cover.json').write_text('{"title":"試験結果"}')
+    (root / '表紙.json').write_text('{"title":"試験結果"}')
     (root / 'page.json').write_text('{"rows":[["東倉庫の試験では現行2%"]]}')
     subprocess.run(cmd, check=True)
