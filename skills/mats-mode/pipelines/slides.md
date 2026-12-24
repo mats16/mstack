@@ -9,7 +9,7 @@
 
 Pi では各コマンドを直接実行し、固定時間待ちやバックグラウンド起動はしない。Arena は構成レビューの指摘を反映してから起動する。
 
-聴講者は実際の参加者から主対象を一つ選ぶ。`--audience` には担当業務と専門領域を記し、紹介する製品の利用経験は分かる場合だけ別に添える。肩書だけで知識や権限を決めない。例：
+聴講者は実際の参加者から主対象を一つ選ぶ。初回・再審査とも社内向けなら立場に「社内」、顧客向けなら「顧客側」と明記する。職種が分からなければ配布先の区分だけでよい。`--audience` には担当業務と専門領域を記し、紹介する製品の利用経験は分かる場合だけ別に添える。肩書だけで知識や権限を決めない。例：
 
 - テックリード：現行処理を知り、変更と運用を担当する。
 - CTO：技術投資と展開範囲を判断する。
@@ -18,12 +18,14 @@ Pi では各コマンドを直接実行し、固定時間待ちやバックグ�
 - インフラ・SRE：可用性を設計し、監視や障害時の復旧を担当する。
 - 営業などの非技術職：顧客の業務や商談に詳しく、提案内容を顧客に説明する。
 
+出典役には構成・描画後・再審査とも、顧客配布なら `--distribution 顧客向け`、社内共有なら `--distribution 社内向け` を指定する。その他の用途は省略する。ホストでの委任でも出典役に配布区分を伝える。
+
 初回は Bash で、描画後に deck.json の頁順・枚数と照合した全画像を配列に明記する。以下は3枚の例。追加レビューでも同じシェルの配列を使い、ファイル名順で集め直さない。
 
 ```bash
-python3 "$P/review.py" plan --parent-model "$MODEL" --out agents/plan-1 --inputs plan.md --sources source/article.md source/figure.png
+python3 "$P/review.py" plan --distribution 顧客向け --parent-model "$MODEL" --out agents/plan-1 --inputs plan.md --sources source/article.md source/figure.png
 images=(preview/p1.webp preview/p2.webp preview/p3.webp)
-python3 "$P/review.py" deck --audience "倉庫の現場責任者。現行の検品手順は知っている" --parent-model "$MODEL" --out agents/deck-1 --inputs "${images[@]}" --sources source/article.md source/figure.png
+python3 "$P/review.py" deck --distribution 顧客向け --audience "顧客側の倉庫の現場責任者。現行の検品手順は知っている" --parent-model "$MODEL" --out agents/deck-1 --inputs "${images[@]}" --sources source/article.md source/figure.png
 ```
 
 追加の立場はホストの独立委任か、Pi でその立場だけに絞って確認する。立場ごとに属性と出力先を変える。
@@ -33,7 +35,7 @@ python3 "$P/review.py" deck --audience "倉庫の現場責任者。現行の検�
 python3 "$P/review.py" deck --recheck audience --audience "${AUDIENCE:?立場を指定}" --parent-model "$MODEL" --out agents/audience-2 --inputs "${images[@]}"
 ```
 
---audience の例は案件に合わせて置き換え、正解や内部メモを含めない。属性不明なら省略し、audience.md で対象を特定できたか確認する。出力先は毎回新しくする。終了コードをパイプで隠さず、全役の終了と回答内容を確認。ホストの独立委任で代替する場合も同じ入力境界を守る。禁止・利用不能・失敗なら未実施の役割と理由を残し、親が同じ観点で点検。別モデルへ勝手に切り替えない。
+--audience の例は案件に合わせて置き換え、正解や内部メモを含めない。聴講者の属性と配布区分が両方とも不明な場合に限り `--audience` を省略し、audience.md で対象を特定できたか確認する。出力先は毎回新しくする。終了コードをパイプで隠さず、全役の終了と回答内容を確認。ホストの独立委任で代替する場合も同じ入力境界を守る。禁止・利用不能・失敗なら未実施の役割と理由を残し、親が同じ観点で点検。別モデルへ勝手に切り替えない。
 
 各段階で指摘ごとに ID、頁、観察と根拠、採否と理由、変更、再確認結果を案件内に記す。重複は ID で対応づける。出典役が原典との整合を確認しても、初見役が提案を決定と読んだら表現の問題として扱う。原典にない答えを補う代わりに、未決だと伝わったかを見る。
 
@@ -51,7 +53,7 @@ python3 "$P/review.py" deck --recheck audience --audience "${AUDIENCE:?立場を
 ```bash
 images=(revised/p1.webp revised/p2.webp revised/p3.webp)
 python3 "$P/review.py" deck --recheck reader --parent-model "$MODEL" --out agents/deck-2 --inputs "${images[@]}"
-python3 "$P/review.py" deck --recheck reader sources --parent-model "$MODEL" --out agents/deck-2b --inputs "${images[@]}" --sources source/article.md source/figure.png
+python3 "$P/review.py" deck --recheck reader sources --distribution 顧客向け --parent-model "$MODEL" --out agents/deck-2b --inputs "${images[@]}" --sources source/article.md source/figure.png
 ```
 
 例は別々のケース。再審査は原則各段階で一巡。親が同じ問いへの新旧の答えを比較し、必須の確認が済み、判断に響く誤読・誤り・漏えい・読めない箇所がなければ終了する。新たな任意指摘だけで次の巡に入らない。件数の減少や再指摘がないことだけでは閉じない。
@@ -67,3 +69,9 @@ python3 "$P/article.py" deck/deck.json "$ORIGINAL_URL"
 ```
 
 失敗したら出典行の重複を解消して再検査する。単にリンクを足して残さない。数字の根拠は計画に記録し、出典行がないという警告だけのために繰り返さない。個別の留保は本文の該当箇所へ移す。この検査は文字列だけを見るため、リンク先、リンクの見え方、別表記の重複は画像と原典でも確認する。
+
+## 顧客向けの点検
+
+顧客配布用の Kumu 資料は初稿と修正後に `python3 -X utf8 "$P/customer.py" deck.json` を実行する。P はこのファイルのあるディレクトリ。候補があれば頁ごとに原典と照合し、自社の調査状況や推測が残る間は配布しない。「原因不明エラー」など正式名称は根拠を確認して残し、判断を内部記録に残す。機械的に置換しない。
+
+検出の有無や形式を問わず、閲覧版の見出し・本文・表・図中の文字・脚注と配布ノートを通読する。画像内や別の言い回しも含め、[配布範囲](../../principle-separate-audiences/SKILL.md)に従って直す。
