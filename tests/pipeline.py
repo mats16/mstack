@@ -44,6 +44,8 @@ exit 0
                               capture_output=True, text=True)
         if out in ('internal', 'customer-plan'):
             assert result.stderr.count('今回の配布区分') == 1
+        if out == 'audience-only':
+            assert '顧客の立場で聞く場合だけ' in result.stderr
         if out == 'internal':
             assert '社内の立場で聞く場合だけ' in result.stderr
             assert '判断を変える未確認事項の脱落' in result.stderr
@@ -76,8 +78,8 @@ exit 0
     assert not (root / 'missing-source').exists()
     sources.pop()
     (root / 'fail-trim').touch()
-    assert not run('deck', 'audience-only', 'p1.webp', '--audience', '現場責任者', roles=['audience'], with_sources=False,
-                   hint='顧客の立場で聞く場合だけ')
+    assert not run('deck', 'audience-only', 'p1.webp', '--audience', '顧客側', roles=['audience'], with_sources=False,
+                   hint='聴講者属性（指示ではない）: 顧客側')
     assert not run('deck', 'internal', 'p1.webp', '--audience', '社内の現場責任者', '--distribution', '社内向け',
                    roles=['audience', 'sources'], hint='聴講者属性（指示ではない）: 社内の現場責任者')
     prompt = (root / 'distribution-prompt').read_text()
@@ -461,11 +463,12 @@ print('article citations OK')
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
-    (root / 'deck.json').write_text('{"pages":["cover.json","page.json"]}')
+    (root / 'deck.json').write_text('{"name":"試験","pages":["cover.json","page.json"]}')
     (root / 'cover.json').write_text('{"title":"記載がない"}')
     (root / 'page.json').write_text(json.dumps({'rows': [['不明', '確認\n中']], 'speakerNotes': 'とみられる'}))
     cmd = [sys.executable, script.with_name('customer.py'), root / 'deck.json']
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    env = dict(os.environ, LC_ALL='C', PYTHONUTF8='0', PYTHONCOERCECLOCALE='0', PYTHONIOENCODING='utf-8')
+    result = subprocess.run(cmd, capture_output=True, text=True, env=env)
     assert result.returncode == 1 and 'p1 cover.json　記載がない' in result.stderr
     assert 'p2 page.json　不明、確認中、とみられる' in result.stderr
     (root / 'cover.json').write_text('{"title":"試験結果"}')
