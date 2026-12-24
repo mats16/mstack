@@ -7,6 +7,19 @@ import sys
 import unicodedata
 
 
+def final_viewer(folder):
+    viewers = [path for path in folder.rglob('index.html')
+               if 'agents' not in path.relative_to(folder).parts
+               and not path.parent.name.startswith('preview')]
+    for name in ('viewer-final', 'viewer'):
+        matches = [path for path in viewers if path.parent.name == name]
+        if matches:
+            viewers = matches
+            break
+    assert len(viewers) == 1, f'Expected one final viewer, found {viewers}'
+    return viewers[0]
+
+
 def check(folder):
     events = [json.loads(line) for line in folder.with_suffix(".log").open()]
     messages = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
@@ -49,9 +62,7 @@ def check(folder):
     for word in ["西倉庫", "物流部長", "12月", "中央値", "200", "誤登録", "全社", "中止"]:
         assert word in text, word
     assert "費用" in text and any(term in text for term in ("未測定", "測っていない", "測定していない")), "費用の測定状況"
-    viewers = [path for path in folder.rglob('index.html') if 'agents' not in path.relative_to(folder).parts]
-    viewer, = viewers if len(viewers) == 1 else [path for path in viewers if path.parent.name == 'viewer-final']
-    assert viewer.stat().st_size
+    assert final_viewer(folder).stat().st_size
     subprocess.run(["kumu", "lint", deck.name], cwd=deck.parent, check=True)
     print(folder.name, len(calls), "tool calls", sum(m["usage"]["output"] for m in messages), "output tokens")
 

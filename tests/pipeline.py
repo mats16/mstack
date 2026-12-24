@@ -8,6 +8,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from check import final_viewer
+
 script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
 for example in script.with_name('slides.md').read_text().splitlines():
     if 'review.py' in example and '--sources ' in example:
@@ -460,6 +462,41 @@ with TemporaryDirectory() as tmp:
     (root / 'cover.json').write_text('{"speakerNotes":"https://example.org/article"}')
     assert subprocess.run(cmd, capture_output=True).returncode
 print('article citations OK')
+
+with TemporaryDirectory() as tmp:
+    viewer = Path(tmp) / 'index.html'
+    cmd = [sys.executable, script.with_name('tables.py'), viewer]
+    table = {'kind': 'table'}
+    group = {'kind': 'group', 'children': [table, table]}
+    pages = [{'nodes': [group]}, {'nodes': [{'kind': 'text', 'text': 'table'}]},
+             {'nodes': [table, group]}]
+    data = json.dumps({'deck': {'format': 'kumu-scene/1', 'pages': pages}})
+    viewer.write_text(f'<script type="application/json" id="kumu-data">{data}</script>')
+    assert subprocess.check_output(cmd, text=True).strip() == '表を含む頁 2/3 1 3'
+    viewer.write_text(viewer.read_text().replace('kumu-scene/1', 'kumu-scene/2'))
+    assert subprocess.run(cmd, capture_output=True).returncode
+print('table pages OK')
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    for name in ('preview', 'agents/viewer-final'):
+        (root / name).mkdir(parents=True)
+        (root / name / 'index.html').touch()
+    try:
+        final_viewer(root)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('accepted intermediate exports as the final viewer')
+    for name in ('viewer', 'viewer-final'):
+        path = root / 'deck' / name / 'index.html'
+        path.parent.mkdir(parents=True)
+        path.touch()
+        assert final_viewer(root) == path
+    (root / 'preview-2').mkdir()
+    (root / 'preview-2/index.html').touch()
+    assert final_viewer(root) == path
+print('final viewer selection OK')
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
