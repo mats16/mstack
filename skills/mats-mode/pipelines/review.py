@@ -17,6 +17,7 @@ parser.add_argument('phase', choices=roles_by_phase)
 models = parser.add_mutually_exclusive_group(required=True)
 models.add_argument('--model', type=model_id, help='override the saved reviewers')
 models.add_argument('--parent-model', type=model_id, help='fallback for roles without a saved model')
+parser.add_argument('--distribution', choices=['顧客向け', '社内向け'], help='出典役に伝える配布区分')
 parser.add_argument('--audience', default='属性不明', help='聴講者の立場と予備知識のみ')
 parser.add_argument('--out', type=Path, required=True)
 materials = parser.add_mutually_exclusive_group()
@@ -77,6 +78,8 @@ common = (agents / 'mats-agent.md').read_text()
 
 def review(role, level, instructions, task, files):
     guidance = instructions.read_text() if instructions else ''
+    if role == 'sources' and args.distribution:
+        guidance += f'\n今回の配布区分：{args.distribution}'
     prompt = f'独立レビュー。次の観点だけを担当。\n{guidance}\n{task}'
     cmd = pi_command(selected[role], level, common)
     result = subprocess.run(cmd + ['@' + str(p.resolve()) for p in files] + [prompt],

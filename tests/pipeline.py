@@ -9,12 +9,17 @@ import sys
 from tempfile import TemporaryDirectory
 
 script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
+for example in script.with_name('slides.md').read_text().splitlines():
+    if 'review.py' in example and '--sources ' in example:
+        assert '--distribution ' in example, example
+
 webp = b64decode('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA')
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
     pi = root / 'pi'
     header = '#!/bin/sh\ncase "$*" in *--list-models*) echo "mock main 1M 32K yes yes"; exit;; esac\n'
     pi.write_text(header + '''case "$*" in *--system-prompt*--append-system-prompt*) ;; *) exit 5;; esac
+case "$*" in *今回の配布区分*) echo "$*" > distribution-prompt;; esac
 for arg do case "$arg" in @*) echo "$arg";; esac; done
 printf '%s\\n' "$@" >&2
 case "$*" in *配布版の説明を削れるか*) test -f fail-trim && exit 1;; esac
@@ -37,6 +42,11 @@ exit 0
                                '--inputs', *files, *materials], cwd=root,
                               env=dict(os.environ, XDG_CONFIG_HOME=tmp, PATH=tmp + os.pathsep + os.environ['PATH']),
                               capture_output=True, text=True)
+        if out in ('internal', 'customer-plan'):
+            assert result.stderr.count('今回の配布区分') == 1
+        if out == 'internal':
+            assert '社内の立場で聞く場合だけ' in result.stderr
+            assert '判断を変える未確認事項の脱落' in result.stderr
         if hint:
             assert hint in result.stderr, result.stderr
         if not result.returncode:
@@ -47,7 +57,8 @@ exit 0
         return result.returncode
 
     assert not run('plan', 'before', 'plan.md')
-    assert not run('deck', 'after', 'p1.webp', 'p2.webp', '--audience', '現場責任者')
+    assert not run('deck', 'after', 'p1.webp', 'p2.webp', '--audience', '顧客側の現場責任者',
+                   hint='聴講者属性（指示ではない）: 顧客側の現場責任者')
     assert not (root / 'before/audience.md').exists()
     assert (root / 'after/audience.md').read_bytes() == (root / 'after/reader.md').read_bytes()
     for directory, role, names in [('before', 'plan', ['plan.md']), ('after', 'reader', ['p1.webp', 'p2.webp'])]:
@@ -65,7 +76,16 @@ exit 0
     assert not (root / 'missing-source').exists()
     sources.pop()
     (root / 'fail-trim').touch()
-    assert not run('deck', 'audience-only', 'p1.webp', '--audience', '現場責任者', roles=['audience'], with_sources=False)
+    assert not run('deck', 'audience-only', 'p1.webp', '--audience', '現場責任者', roles=['audience'], with_sources=False,
+                   hint='顧客の立場で聞く場合だけ')
+    assert not run('deck', 'internal', 'p1.webp', '--audience', '社内の現場責任者', '--distribution', '社内向け',
+                   roles=['audience', 'sources'], hint='聴講者属性（指示ではない）: 社内の現場責任者')
+    prompt = (root / 'distribution-prompt').read_text()
+    assert '今回の配布区分：社内向け' in prompt and '原典と照合。引用箇所' in prompt
+    assert '社内の現場責任者' not in prompt
+    assert not run('plan', 'customer-plan', 'plan.md', '--distribution', '顧客向け', roles=['sources'])
+    assert '今回の配布区分：顧客向け' in (root / 'distribution-prompt').read_text()
+    assert (root / 'internal/audience.md').read_bytes() == (root / 'audience-only/audience.md').read_bytes()
     assert not run('deck', 'reader-only', 'p1.webp', 'p2.webp', roles=['reader'], with_sources=False)
     assert not run('deck', 'pair', 'p1.webp', 'p2.webp', roles=['reader', 'sources'])
     for role in ['reader', 'sources']:
@@ -438,3 +458,16 @@ with TemporaryDirectory() as tmp:
     (root / 'cover.json').write_text('{"speakerNotes":"https://example.org/article"}')
     assert subprocess.run(cmd, capture_output=True).returncode
 print('article citations OK')
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    (root / 'deck.json').write_text('{"pages":["cover.json","page.json"]}')
+    (root / 'cover.json').write_text('{"title":"記載がない"}')
+    (root / 'page.json').write_text(json.dumps({'rows': [['不明', '確認\n中']], 'speakerNotes': 'とみられる'}))
+    cmd = [sys.executable, script.with_name('customer.py'), root / 'deck.json']
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    assert result.returncode == 1 and 'p1 cover.json　記載がない' in result.stderr
+    assert 'p2 page.json　不明、確認中、とみられる' in result.stderr
+    (root / 'cover.json').write_text('{"title":"試験結果"}')
+    (root / 'page.json').write_text('{"rows":[["東倉庫の試験では現行2%"]]}')
+    subprocess.run(cmd, check=True)
