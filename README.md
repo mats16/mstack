@@ -44,6 +44,10 @@ pi --skill ~/Projects/mstack/skills --model isaac/system.ai.claude-opus-5-5 --th
 
 Pi で例えば次のように依頼します。
 
+> /skill:mats-mode このメールを起点に、案内に使える既存資料と導入時の注意点を調べて。調査のみ。
+
+指定されたメールやチャットから原本をたどり、目的に応じて Enterprise Search、Slack、公開文書、技術ブログの類似事例まで調べます。「添付だけ」「公開情報だけ」などの指定があればその範囲に限ります。
+
 > /skill:mats-mode 試験記録.md をもとに、部長会で次の試験を承認するか決めるための資料を4枚で作って。社内用。ローカルで完成まで。
 
 > /skill:mats-mode 同じ資料の判定ページを Arena で3案競わせて、他案の良い部分も採用版に取り込んで。
@@ -76,7 +80,8 @@ Pi で `/skill:setup-mstack` を実行すると、Pi・Python 3・Kumu の有無
 
 | 依頼 | 開く手順 | 終了位置 |
 |---|---|---|
-| 新規・調査・構成相談 | [案件を完成させる](skills/mats-mode/playbooks/produce.md) | 依頼された段階。構成案までなら描画しない |
+| 調査のみ・追加調査 | [根拠](skills/mats-evidence/SKILL.md) | 結論と出典、調査範囲、未確認点を返す。資料は作成・更新しない |
+| 新規資料・構成相談 | [案件を完成させる](skills/mats-mode/playbooks/produce.md) | 依頼された段階。構成案までなら描画しない |
 | 続き・質問・修正 | [途中再開と納品後の変更](skills/mats-mode/playbooks/revise.md) | 理由を聞かれたら回答のみ。訂正なら影響先も検証 |
 | 批評・仕上げ | [検証と引き渡し](skills/mats-mode/playbooks/deliver.md) | 批評なら指摘まで。制作なら再出力と振り返りまで |
 | やり方の見直し | [振り返り](skills/reflect/SKILL.md) | 今回限りの修正と、別案件でも効く改善を選別 |
