@@ -438,3 +438,17 @@ with TemporaryDirectory() as tmp:
     (root / 'cover.json').write_text('{"speakerNotes":"https://example.org/article"}')
     assert subprocess.run(cmd, capture_output=True).returncode
 print('article citations OK')
+
+with TemporaryDirectory() as tmp:
+    viewer = Path(tmp) / 'index.html'
+    cmd = [sys.executable, script.with_name('tables.py'), viewer]
+    table = {'kind': 'table'}
+    group = {'kind': 'group', 'children': [table, table]}
+    pages = [{'nodes': [group]}, {'nodes': [{'kind': 'text', 'text': 'table'}]},
+             {'nodes': [table, group]}]
+    data = json.dumps({'deck': {'format': 'kumu-scene/1', 'pages': pages}})
+    viewer.write_text(f'<script type="application/json" id="kumu-data">{data}</script>')
+    assert subprocess.check_output(cmd, text=True).strip() == '表を含む頁 2/3 1 3'
+    viewer.write_text(viewer.read_text().replace('kumu-scene/1', 'kumu-scene/2'))
+    assert subprocess.run(cmd, capture_output=True).returncode
+print('table pages OK')
