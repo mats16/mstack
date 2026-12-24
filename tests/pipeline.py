@@ -8,6 +8,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from check import final_viewer
+
 script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
 webp = b64decode('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA')
 with TemporaryDirectory() as tmp:
@@ -452,3 +454,24 @@ with TemporaryDirectory() as tmp:
     viewer.write_text(viewer.read_text().replace('kumu-scene/1', 'kumu-scene/2'))
     assert subprocess.run(cmd, capture_output=True).returncode
 print('table pages OK')
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    for name in ('preview', 'agents/viewer-final'):
+        (root / name).mkdir(parents=True)
+        (root / name / 'index.html').touch()
+    try:
+        final_viewer(root)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('accepted intermediate exports as the final viewer')
+    for name in ('viewer', 'viewer-final'):
+        path = root / 'deck' / name / 'index.html'
+        path.parent.mkdir(parents=True)
+        path.touch()
+        assert final_viewer(root) == path
+    (root / 'preview-2').mkdir()
+    (root / 'preview-2/index.html').touch()
+    assert final_viewer(root) == path
+print('final viewer selection OK')
