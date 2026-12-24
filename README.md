@@ -86,6 +86,8 @@ Pi で `/skill:setup-mstack` を実行すると、Pi・Python 3・Kumu の有無
 | 批評・仕上げ | [検証と引き渡し](skills/mats-mode/playbooks/deliver.md) | 批評なら指摘まで。制作なら再出力と振り返りまで |
 | やり方の見直し | [振り返り](skills/reflect/SKILL.md) | 今回限りの修正と、別案件でも効く改善を選別 |
 
+親は依頼の確認、方針決定、採否、統合、完成物の確認を担います。通常の調査、構成案作成、試作・制作、修正、描画・検査は原則として子に委任します。Pi では専用ツールがなくても別の Pi を起動するため、独立レビューとは別にモデル呼び出しが発生します。委任を禁止した場合や実行できない場合は、親が理由を記録し、許された範囲で代行します。
+
 [pstack の agents](https://github.com/cursor/plugins/tree/main/pstack/agents) を参考に、Pi では [共通指示](skills/mats-mode/agents/mats-agent.md) と [推敲役](skills/mats-mode/agents/mats-trim.md) をプロンプトとして読み込みます。推敲役は図と重複する文を指摘し、条件や留保を残します。削除は親が判断します。 [分担ルール](skills/mats-mode/worker.md) は、初見の読者に正解が伝わらないよう、役割ごとに渡す情報を分けます。
 
 新規資料では一括実行でも最初に `mats-brief` を読みます。Pi は並列処理を各スクリプトに任せ、決め打ちの秒数ではなく終了を待ちます。Arena では構成レビュー後に採点表を確定し、`arena.py --rubric rubric.md` で生成時の共通課題と採点表を保存します。`review.py judge --arena 生成時の出力先` が保存版の変更を検出した場合は審査を止めます。採点表は候補には渡しません。
