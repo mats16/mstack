@@ -173,9 +173,11 @@ Run the check against the same checkout that produced the logs. For the direct t
 
 ### Checking a delegated Pi trial
 
-Use a fresh folder and the same parent command and checker. Replace the final Japanese instruction after the brief with the following request.
+Use a fresh folder and the same parent command. Replace the final Japanese instruction after the brief with the following request.
 
 > 確認不要の一括実行。作業はカレント内だけ。Kumu 例は ../kumu/kumu-slides/examples を参照可。外部調査・公開なし。worker.md の Pi trial に従い調査と構成は兼任、制作は別の担当に委任。親と同じモデル・medium で実作業を行い、各ログを保存。最終 HTML は viewer に出力。
+
+Replace the final checker command with `python3 "$root/tests/check.py" --delegated A B`. This requires both an outline worker and a production worker in each trial. Add `--require-worker research`, `--require-worker fix`, `--require-worker fix2` or `--require-worker final` only when the trial explicitly requires those separate workers. Without role flags, the checker validates the traces it finds and permits direct runs.
 
 Follow the [worker logging instructions](skills/mats-mode/worker.md). Keep the parent log next to the trial directory and worker JSONL files inside its logs/ directory. Run each worker in a separate foreground shell call with a literal redirect such as `> logs/outline.jsonl`. The checker matches the launch, working directory, time window, model and completion of each worker. It never executes commands from logs.
 

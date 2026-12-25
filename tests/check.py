@@ -1,9 +1,9 @@
 """Check trial decks and their Pi JSON event logs. Review images separately."""
+import argparse
 import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 import unicodedata
 
 
@@ -28,6 +28,7 @@ def final_viewer(folder):
 
 OUTLINE_SKILLS = ("mats-evidence", "mats-diagram", "mats-japanese")
 WORKER_ROLE = re.compile(r'research|outline|produce|final|fix\d*')
+DELEGATED_ROLES = ('outline', 'produce')
 
 
 def worker_launches(command):
@@ -100,7 +101,7 @@ def load_run(path):
     return events
 
 
-def trial_events(folder):
+def trial_events(folder, required_workers=()):
     parent = load_run(folder.with_suffix('.log'))
     messages = [e['message'] for e in parent if e['type'] == 'message_end']
     started = {c['id']: m['timestamp'] for m in messages if m['role'] == 'assistant'
@@ -132,6 +133,8 @@ def trial_events(folder):
     for path in (folder / 'logs').glob('*.jsonl'):
         if WORKER_ROLE.fullmatch(path.stem):
             assert path.stem in workers, f'Missing {path.stem} launch'
+    for role in required_workers:
+        assert role in workers, f'Missing required worker: {role}'
     if 'outline' in workers:
         names = OUTLINE_SKILLS
         if 'research' in workers:
@@ -163,8 +166,8 @@ def check_tool_timing(events):
     assert not issues, '\n'.join(issues)
 
 
-def check(folder):
-    events = trial_events(folder)
+def check(folder, required_workers=()):
+    events = trial_events(folder, required_workers)
     print(folder.name, 'outline skill reads OK')
     messages = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
     successful = {e["toolCallId"] for e in events if e["type"] == "tool_execution_end" and not e["isError"]}
@@ -212,7 +215,12 @@ def check(folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("usage: python3 tests/check.py /path/to/A [/path/to/B ...]")
-    for path in sys.argv[1:]:
-        check(Path(path))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--delegated', action='store_true', help='require outline and production workers')
+    parser.add_argument('--require-worker', action='append', default=[], metavar='ROLE',
+                        help='require a specific worker, e.g. research, fix2 or final (repeatable)')
+    parser.add_argument('folders', nargs='+', type=Path)
+    args = parser.parse_args()
+    required = DELEGATED_ROLES if args.delegated else ()
+    for folder in args.folders:
+        check(folder, (*required, *args.require_worker))

@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from check import OUTLINE_SKILLS, check_tool_timing, final_viewer, trial_events, trial_outputs, worker_launches
+from check import DELEGATED_ROLES, OUTLINE_SKILLS, check_tool_timing, final_viewer, trial_events, trial_outputs, worker_launches
 
 script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
 for example in script.with_name('slides.md').read_text().splitlines():
@@ -573,6 +573,8 @@ with TemporaryDirectory() as tmp:
     author = logs / 'outline.jsonl'
     save_trace(trial.with_suffix('.log'), reads + brief, 7)
     trial_events(trial)
+    with TestCase().assertRaisesRegex(AssertionError, 'Missing required worker: outline'):
+        trial_events(trial, DELEGATED_ROLES)
     save_trace(trial.with_suffix('.log'), brief + launch('outline', 4), 7)
     with TestCase().assertRaisesRegex(AssertionError, 'missing worker log'):
         trial_events(trial)
@@ -581,6 +583,19 @@ with TemporaryDirectory() as tmp:
         trial_events(trial)
     save_trace(author, operation('read', {'path': 'plan.md'}) + reads + outline, 5)
     trial_events(trial)
+    parent_render = operation('bash', {'command': 'kumu render deck.json && kumu html deck.json'})
+    save_trace(trial.with_suffix('.log'), brief + launch('outline', 4) + parent_render, 7)
+    result = subprocess.run([sys.executable, str(Path(__file__).with_name('check.py')), '--delegated', str(trial)],
+                            capture_output=True, text=True)
+    assert result.returncode and 'Missing required worker: produce' in result.stderr, result.stderr
+    save_trace(logs / 'produce.jsonl', parent_render, 8)
+    save_trace(trial.with_suffix('.log'), brief + launch('outline', 4) + launch('produce', 7), 10)
+    trial_events(trial, DELEGATED_ROLES)
+    for role in ('research', 'fix', 'fix2', 'final'):
+        with TestCase().assertRaisesRegex(AssertionError, f'Missing required worker: {role}'):
+            trial_events(trial, (*DELEGATED_ROLES, role))
+    (logs / 'produce.jsonl').unlink()
+    save_trace(trial.with_suffix('.log'), brief + launch('outline', 4), 7)
     for bad in [diagram + japanese + outline + evidence, reads[:-1] + outline, reads,
                 brief + reads + outline, reads + operation('write', {'path': 'outline.md'}, error=True),
                 evidence + diagram + japanese[:1] + [dict(japanese[1], isError=True)] + outline,
