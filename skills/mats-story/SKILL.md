@@ -1,20 +1,20 @@
 ---
 name: mats-story
-description: 資料の構成案を作る、または見出しと日本語を推敲する。読み手の問いと各ページの役割を照合する。
+description: "Create an outline for material, or refine headings and Japanese. Match the reader's questions against each page's role."
 ---
-# 見出しだけで読んでみる
-冒頭で聞き手の問いと答えを示す。次に読者が疑う点を次頁の問いにする。各見出しは主語と変化・判断を具体的に。「課題」「まとめ」だけなら中身を言う。同じ答えの頁を統合する。留保は外すと判断や操作を誤るものだけ本文の該当箇所に残し、他の確認事項は作業記録へ。読み手の問いごとに、冒頭の予告、答えを支える頁、最後に読者が使う判断材料を結ぶ。何を見てどう動くか一例で試す。問いが残れば章を補い、枚数はその後で見積もる。明示の上限があれば重複や周辺情報から削る。
-構成案を章ごとに読み、一覧の各行を次頁から順に説明しているだけなら一覧を外す。読者が途中で引き直す一覧は付録に置き、本編から参照する。表を残すときは「どの行と列を照合して何を決めるか」を一件示す。例外や条件を付録へ追い出して本編の結論を変えない。
+# Read through the headings alone
+Present the listener's question and the answer at the start. Then turn what the reader doubts into the next page's question. Make each heading concrete about its subject and the change or decision. If a heading is only 「課題」 or 「まとめ」, state the content. Merge pages that give the same answer. Keep a caveat in the relevant body text only if removing it would lead to a wrong decision or action, and move other open items to the work log. For each reader question, connect the opening preview, the pages that support the answer, and the decision material the reader uses at the end. Test with one example of what the reader looks at and how they act. If questions remain, add chapters, and estimate the page count only after that. If there is an explicit limit, cut duplication and peripheral information first.
+Read the outline chapter by chapter, and remove a list if the following pages merely explain its rows in order. Put lists that readers return to midway in an appendix and reference them from the main section. When keeping a table, show one case of which row and column to cross-check to decide what. Do not change the main conclusion by pushing exceptions or conditions out to the appendix.
 
-正式名は保ち、略称を初出で説明。「現在」「従来」を基準日や対象名に戻す。名詞の連鎖を動詞に、抽象語を実例に。日英版は数値と留保を突き合わせ、各言語で再描画する。
-構成の検査では、依頼文の各条件から対応頁を逆引きし、反対意見に答えられるか確認。比較から判断まで同じ指標を同じ名前で追う。同じ上限を進行と中止の両方に使うなら「上限以下なら進む」「同じ上限を超えたら中止」と対応を示す。複数の指標のうち境界にあるものだけを名指しする。委任可能で許可があれば別の読者には依頼と構成だけを渡す。自己点検ならその旨を記録。
+Keep official names and explain abbreviations at first use. Replace 「現在」 and 「従来」 with a reference date or the name of the target. Turn noun chains into verbs and abstractions into concrete examples. For Japanese and English versions, cross-check numbers and caveats, and re-render in each language.
+When checking the outline, trace each condition in the request back to its corresponding page, and confirm that objections can be answered. Track the same metric under the same name from comparison through decision. If the same limit is used for both proceeding and stopping, show the correspondence as in 「上限以下なら進む」「同じ上限を超えたら中止」. Among multiple metrics, name only those near the boundary. If delegation is possible and permitted, give a separate reader only the request and the outline. For self-review, record that fact.
 
-記事解説では最初の本文で元記事を特定し、読者の困り事への答えを予告する。調査報告は依頼された問いをそのまま回収する。主張を支える連携・認証などは流れを省かない。章を挿入したら整数で振り直し、参照先も直す。定例の進捗は変化と未決事項を先に、業界動向の短い共有は代表例を本編に絞り、詳細を付録へ。
+For article explainers, identify the original article in the first body page and preview the answer to the reader's problem. For research reports, resolve the requested question exactly as asked. Do not skip the flow of integrations, authentication, or other elements that support a claim. After inserting a chapter, renumber with integers and fix references. For regular progress updates, put changes and open issues first. For short industry trend briefings, limit the main section to representative examples and move details to the appendix.
 
-## 発表の導入と結び
+## Opening and closing a presentation
 
-意思決定の資料では、依頼が判断材料の整理か、推奨か、条件の設計までかを見分ける。冒頭と結びが一致していても、依頼にない決議事項が両方に加わっていないかを確認する。
+For decision-making material, determine whether the request is to organize decision material, to recommend, or to go as far as designing conditions. Even if the opening and closing agree, check that resolutions not in the request have not been added to both.
 
-聞き手が想像できる場面を、目に見える症状で示す。「連携が悪い」なら「同じ箇所を直し、先の変更が消えた」まで具体化する。根拠がある例を使い、聞き手自身の体験とは決めつけない。そこから生じる問いと短い答えを並べ、どの章で確かめるかを示す。原理の図や用語の説明は、その問いに答える場面に置く。短い発表では一枚に統合してよい。
+Show a scene the listener can picture through visible symptoms. Make 「連携が悪い」 as concrete as 「同じ箇所を直し、先の変更が消えた」. Use examples backed by evidence, and do not assume they match the listener's own experience. From there, list the resulting questions with short answers, and show which chapter confirms each. Place principle diagrams and term explanations where they answer that question. In short presentations, these may be combined into one slide.
 
-冒頭と最後だけを読み、聞き手が「なぜ困ったか」「明日どこを変えるか」を自分の言葉で言えるか試す。点検表で終えるなら、印の付かない項目から一つ選び、対策に戻る例を添える。
+Read only the opening and the end, and test whether the listener can say in their own words why they ran into trouble and what they will change tomorrow. If ending with a checklist, pick one unchecked item and add an example that leads back to a countermeasure.

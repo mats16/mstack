@@ -1,11 +1,11 @@
 ---
 name: principle-show-relationships
-description: 仕組み、構成、推移、比較を図表にするときに表現を選ぶ。
+description: "Choose the representation when turning mechanisms, structures, trends, or comparisons into diagrams or tables."
 ---
-# 関係を図で見せる
+# Show relationships with diagrams
 
-読み手が指でたどるものを決める。経路には動詞を添えた矢印、包含には囲み、正確な値の照合には表、量の差には同じ尺度の棒を使う。独立した事柄に順序を示す矢印を付けない。
+Decide what the reader will trace with a finger. Use arrows labeled with verbs for paths, enclosures for containment, tables for checking exact values, and bars on the same scale for differences in quantity. Do not add arrows implying order between independent items.
 
-例えば申請フローでは「申請者→承認者」だけでは差戻し先が分からない。承認と差戻しに別の行き先を描き、矢印に条件を書く。
+For example, in an application flow, 「申請者→承認者」 alone does not show where a rejected application goes back to. Draw separate destinations for approval and rejection, and write the conditions on the arrows.
 
-**検査**　本文を伏せて入力から結果まで追う。前後比較で変わらない要素の位置と色は固定する。
+**Check** Cover the body text and trace from input to result. In before/after comparisons, keep the position and color of unchanged elements fixed.

@@ -1,26 +1,26 @@
 ---
 name: mats-diagram
-description: スライド全体の図の役割を設計し、構成図、分岐、画面、グラフの読み方を検査する。
+description: "Designs the role of diagrams across the slides and checks how architecture diagrams, branches, screens, and charts read."
 ---
-# 関係を選び、図だけで追う
+# Choose the relationship, follow it with the diagram alone
 
-- 構成案に各頁の視覚表現を一行で並べる。同じ表が続いたら、読者が本当に行列を引くか問う。条件で行き先が変わるなら分岐、段階的な委譲なら階段、衝突なら同じ対象へ向く二本の矢印。比較のため同じ図を繰り返すときは座標と縮尺を保ち差だけ強調する。
-- 構成図は左に人と起点、中央に処理、右にデータと外部サービス。MCP は呼び出す道具と接続先を区別。所有境界を囲み、矢印には動作と受け渡す物を記す。読み書きを分け、一件を指でたどる。顧客の原図を描き直すときは段、包含、接続を原図と突き合わせる。
-- 共通の起点からの枝は左から右。配分なら親の合計と枝の和を照合。選択肢は同じ高さ、対比は同じ幅、系列は凡例と色を統一。棒の基準と単位をそろえ、数値も直接示す。
-- 製品と顧客のロゴは利用可能な公式素材を使い、出典を記録。代替の汎用記号に製品固有の意味を持たせない。淡い画面には境界線を引き、押す箇所を拡大。密な図は全体と拡大に分け、最小の文字と矢印を描画後に確認する。
+- In the outline, list each slide's visual representation in one line. If the same table keeps repeating, ask whether the reader really looks things up in a matrix. Use a branch when conditions change the destination, steps for staged delegation, and two arrows pointing at the same target for conflicts. When repeating the same diagram for comparison, keep the coordinates and scale and highlight only the differences.
+- In architecture diagrams, put people and starting points on the left, processing in the center, and data and external services on the right. For MCP, distinguish the tool being called from the connection target. Enclose ownership boundaries, and label arrows with the action and what is passed. Separate reads from writes, and trace one case with your finger. When redrawing a customer's original diagram, check tiers, containment, and connections against the original.
+- Branches from a common origin go left to right. For allocations, check the parent total against the sum of the branches. Put options at the same height, contrasts at the same width, and give series a consistent legend and colors. Align bar baselines and units, and also show values directly.
+- For product and customer logos, use available official assets and record the source. Do not give generic substitute symbols a product-specific meaning. Add borders to pale screenshots and zoom in on what to click. Split dense diagrams into an overview and close-ups, and check the smallest text and arrows after rendering.
 
-制御と実行を区別する。例えば Unity Gateway 経由の MCP 呼び出しを描くなら、エージェントとツールを結ぶ経路上に Gateway を置く。権限を管理する Unity Catalog は下段から点線で結び、許可の確認と実際の呼び出しを区別する。案件で確認した構成に限る。
+Distinguish control from execution. For example, when drawing MCP calls through Unity Gateway, place Gateway on the path connecting the agent and the tools. Connect Unity Catalog, which manages permissions, with a dotted line from the lower tier to distinguish permission checks from actual calls. Limit this to architectures confirmed for the project.
 
-## 隣り合う頁の見せ方を決める
+## Decide how adjacent slides look
 
-各頁で伝えたい一文の動詞から、読者が目で追う関係を一つ選ぶ。項目の照合には表、同列の例には同じ大きさの枠、変更前後には位置をそろえた対比、内訳には包含か樹形図、反復には開始点と戻り先のある循環図を使う。位置で分かることを説明するラベルは省く。
+From the verb in each slide's key sentence, choose one relationship for the reader to follow by eye. Use tables for cross-checking items, equal-size boxes for parallel examples, position-aligned comparisons for before and after, containment or tree diagrams for breakdowns, and cycle diagrams with a start point and return point for iteration. Omit labels that explain what position already shows.
 
-似た頁が続く区間は縮小画像を並べて見る。例えば「変更が衝突する」「依頼条件を照合する」「確認後に差し戻す」がすべて表なら、最初は二人が同じ対象を更新する図、次は条件表、最後は差し戻し先を示す流れ図を試す。見出しを隠しても関係が読み取れるか比べる。同じ軸で見比べる連作は型を保つ。図の種類を増やすために存在しない順序や因果を描かない。
+View thumbnails side by side for runs of similar slides. For example, if 「変更が衝突する」「依頼条件を照合する」「確認後に差し戻す」 are all tables, try a diagram of two people updating the same target first, then a condition table, and finally a flowchart showing where work is sent back. Compare whether the relationship still reads with the headlines hidden. Keep the template for series compared on the same axis. Do not draw nonexistent order or causation just to add diagram variety.
 
-## 分担を説明する全体図
+## An overview diagram explaining the division of work
 
-章全体で、表の間に別の頁を挟んでも同じ項目を列挙していないか調べる。図の下の表、同じ幅のカード列、箇条書きも含める。読者が順に読み下すしかない表は、まず一例の実物に戻す。設定項目なら記入済みの例に注釈、ツール一覧と呼び出し順なら一件の入力と返り値を結ぶ図、障害一覧なら観測した応答から次の確認先への分岐を試す。図の下に同じ対応表を重ねない。
+Across the chapter, check whether the same items are listed again even with other slides between the tables. Include tables under diagrams, rows of equal-width cards, and bullet lists. For tables the reader can only read top to bottom, first go back to one real example. For settings, try a filled-in example with annotations. For a tool list and call order, try a diagram linking one input to its return value. For a failure list, try a branch from an observed response to the next place to check. Do not stack the same mapping table under the diagram.
 
-役割が複数頁に散るときは、個別の事例と全体の仕組みを区別する。全体図では役割を一枚に収め、起点から成果物、検証、完了までの受け渡しを示す。矢印に渡す物を書き、誰が何を変更できるかを強調する。同じ役の人数と役割の種類を混同しない。権限表や個別の処理図は詳細の照合に使う。
+When roles are scattered across several slides, distinguish individual cases from the overall mechanism. In the overview diagram, fit the roles on one slide and show the handoffs from starting point to deliverable, verification, and completion. Write what is passed on the arrows and emphasize who can change what. Do not confuse the number of people in a role with the number of role types. Use permission tables and individual process diagrams for checking details.
 
-図だけを見て、誰が担当を決め、誰が変更し、誰が結果を確かめるかを一件たどる。原典にない担当や経路は作らず、未指定と分かるようにする。
+Using the diagram alone, trace one case through who assigns the work, who makes changes, and who checks the results. Do not invent roles or routes that are not in the sources. Make anything unspecified recognizable as unspecified.

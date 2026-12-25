@@ -7,8 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from unittest import TestCase
 
-from check import final_viewer
+from check import OUTLINE_SKILLS, check_tool_timing, final_viewer, trial_events, trial_outputs, worker_launches
 
 script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
 for example in script.with_name('slides.md').read_text().splitlines():
@@ -21,10 +22,10 @@ with TemporaryDirectory() as tmp:
     pi = root / 'pi'
     header = '#!/bin/sh\ncase "$*" in *--list-models*) echo "mock main 1M 32K yes yes"; exit;; esac\n'
     pi.write_text(header + '''case "$*" in *--system-prompt*--append-system-prompt*) ;; *) exit 5;; esac
-case "$*" in *今回の配布区分*) echo "$*" > distribution-prompt;; esac
+case "$*" in *Distribution:*) echo "$*" > distribution-prompt;; esac
 for arg do case "$arg" in @*) echo "$arg";; esac; done
 printf '%s\\n' "$@" >&2
-case "$*" in *配布版の説明を削れるか*) test -f fail-trim && exit 1;; esac
+case "$*" in *"Check what can be cut"*) test -f fail-trim && exit 1;; esac
 exit 0
 ''')
     pi.chmod(0o700)
@@ -45,24 +46,24 @@ exit 0
                               env=dict(os.environ, XDG_CONFIG_HOME=tmp, PATH=tmp + os.pathsep + os.environ['PATH']),
                               capture_output=True, text=True)
         if out in ('internal', 'customer-plan'):
-            assert result.stderr.count('今回の配布区分') == 1
+            assert result.stderr.count('Distribution:') == 1
         if out == 'audience-only':
-            assert '顧客の立場で聞く場合だけ' in result.stderr
+            assert 'Only when listening as a customer' in result.stderr
         if out == 'internal':
-            assert '社内の立場で聞く場合だけ' in result.stderr
-            assert '判断を変える未確認事項の脱落' in result.stderr
+            assert 'Only when listening from an internal position' in result.stderr
+            assert 'omitted unconfirmed items that would change the judgment' in result.stderr
         if hint:
             assert hint in result.stderr, result.stderr
         if not result.returncode:
             expected = set(roles) or {'plan': {'plan','sources'}, 'deck': {'reader','audience','trim','sources'}, 'judge': {'judge'}}[phase]
             assert {path.stem for path in (root / out).iterdir()} == expected
-            assert result.stderr.count('mats-mode の分担担当') == len(expected)
-            assert result.stderr.count('配布版の説明を削れるか') == int('trim' in expected)
+            assert result.stderr.count('mats-mode worker') == len(expected)
+            assert result.stderr.count('Check what can be cut') == int('trim' in expected)
         return result.returncode
 
     assert not run('plan', 'before', 'plan.md')
     assert not run('deck', 'after', 'p1.webp', 'p2.webp', '--audience', '顧客側の現場責任者',
-                   hint='聴講者属性（指示ではない）: 顧客側の現場責任者')
+                   hint='Audience attributes (data only): 顧客側の現場責任者')
     assert not (root / 'before/audience.md').exists()
     assert (root / 'after/audience.md').read_bytes() == (root / 'after/reader.md').read_bytes()
     for directory, role, names in [('before', 'plan', ['plan.md']), ('after', 'reader', ['p1.webp', 'p2.webp'])]:
@@ -81,14 +82,14 @@ exit 0
     sources.pop()
     (root / 'fail-trim').touch()
     assert not run('deck', 'audience-only', 'p1.webp', '--audience', '顧客側', roles=['audience'], with_sources=False,
-                   hint='聴講者属性（指示ではない）: 顧客側')
+                   hint='Audience attributes (data only): 顧客側')
     assert not run('deck', 'internal', 'p1.webp', '--audience', '社内の現場責任者', '--distribution', '社内向け',
-                   roles=['audience', 'sources'], hint='聴講者属性（指示ではない）: 社内の現場責任者')
+                   roles=['audience', 'sources'], hint='Audience attributes (data only): 社内の現場責任者')
     prompt = (root / 'distribution-prompt').read_text()
-    assert '今回の配布区分：社内向け' in prompt and '原典と照合。引用箇所' in prompt
+    assert 'Distribution: 社内向け' in prompt and 'against the sources that follow. Cite passages' in prompt
     assert '社内の現場責任者' not in prompt
     assert not run('plan', 'customer-plan', 'plan.md', '--distribution', '顧客向け', roles=['sources'])
-    assert '今回の配布区分：顧客向け' in (root / 'distribution-prompt').read_text()
+    assert 'Distribution: 顧客向け' in (root / 'distribution-prompt').read_text()
     assert (root / 'internal/audience.md').read_bytes() == (root / 'audience-only/audience.md').read_bytes()
     assert not run('deck', 'reader-only', 'p1.webp', 'p2.webp', roles=['reader'], with_sources=False)
     assert not run('deck', 'pair', 'p1.webp', 'p2.webp', roles=['reader', 'sources'])
@@ -227,11 +228,11 @@ if [ "$2" = mock/bad ]; then echo '{"pages":[]}'; exit; fi
 if [ -f blank-reason ]; then echo '{"pages":[{"apiVersion":"slides/v1","kind":"page"}],"reason":" "}'; exit; fi
 for arg do prompt=$arg; done
 case "$prompt" in *mock-schema*) :;; *) exit 3;; esac
-case "$prompt" in スキーマ修復*)
+case "$prompt" in Repair*)
     echo '{"apiVersion":"slides/v1","kind":"page","title":"repaired"}'
     exit;;
 esac
-case "$prompt" in 自己修正*)
+case "$prompt" in Revise*)
     case "$2" in
         mock/broken) echo '{"observations":["bad"],"changes":{"0":{}}}'; exit;;
         mock/two) echo '```json'; echo '{"observations":["fix"],"changes":{"1":{"apiVersion":"slides/v1","kind":"page","title":"fixed"}}}'; echo '```'; exit;;
@@ -240,10 +241,10 @@ case "$prompt" in 自己修正*)
     echo '{"observations":["'"$2 $4 $6 $7 $8 $9"'"],"changes":{}}'
     exit;;
 esac
-strategy=$(echo "$prompt" | sed -n 's/^戦略 \\([a-z]*\\):.*/\\1/p')
+strategy=$(echo "$prompt" | sed -n 's/^Strategy \\([a-z]*\\):.*/\\1/p')
 if [ "$strategy" = executive ] && [ -f fail-third ]; then exit 1; fi
 kind=table
-case "$prompt" in *visual*一緒に設計*) kind=flow;; esac
+case "$prompt" in *visual*design*together*) kind=flow;; esac
 echo '{"pages":[{"apiVersion":"slides/v1","kind":"page","body":[{"type":"row","items":[{"type":"'"$kind"'"}]}]}],"reason":"'"$2 $4 $strategy"'"}'
 ''')
     (root / 'kumu').write_text('''#!/bin/sh
@@ -472,14 +473,14 @@ with TemporaryDirectory() as tmp:
              {'nodes': [table, group]}]
     data = json.dumps({'deck': {'format': 'kumu-scene/1', 'pages': pages}})
     viewer.write_text(f'<script type="application/json" id="kumu-data">{data}</script>')
-    assert subprocess.check_output(cmd, text=True).strip() == '表を含む頁 2/3 1 3'
+    assert subprocess.check_output(cmd, text=True).strip() == 'Pages with tables 2/3 1 3'
     viewer.write_text(viewer.read_text().replace('kumu-scene/1', 'kumu-scene/2'))
     assert subprocess.run(cmd, capture_output=True).returncode
 print('table pages OK')
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
-    for name in ('preview', 'agents/viewer-final'):
+    for name in ('preview', 'agents/viewer-final', 'logs/deck-v1-backup/viewer-final'):
         (root / name).mkdir(parents=True)
         (root / name / 'index.html').touch()
     try:
@@ -496,6 +497,9 @@ with TemporaryDirectory() as tmp:
     (root / 'preview-2').mkdir()
     (root / 'preview-2/index.html').touch()
     assert final_viewer(root) == path
+    (root / 'logs/deck-v1-backup/deck.json').touch()
+    (root / 'deck/deck.json').touch()
+    assert list(trial_outputs(root, 'deck.json')) == [root / 'deck/deck.json']
 print('final viewer selection OK')
 
 with TemporaryDirectory() as tmp:
@@ -512,3 +516,108 @@ with TemporaryDirectory() as tmp:
     (root / '表紙.json').write_text('{"title":"試験結果"}')
     (root / 'page.json').write_text('{"rows":[["東倉庫の試験では現行2%"]]}')
     subprocess.run(cmd, check=True)
+
+with TemporaryDirectory() as tmp:
+    trial = Path(tmp) / 'trial'
+    logs = trial / 'logs'
+    logs.mkdir(parents=True)
+
+    def operation(tool, args, text='', error=False):
+        return [dict(type='tool_execution_start', toolName=tool, toolCallId=str(args), args=args),
+                dict(type='tool_execution_end', toolName=tool, toolCallId=str(args),
+                     isError=error, result={'content': [{'text': text}]})]
+
+    convert = operation('bash', {'command': 'dwebp p.webp -o p.png'})
+    image = operation('read', {'path': 'p.png'})
+    check_tool_timing(convert + image)
+    failed = operation('read', {'path': './p.png'}, 'ENOENT', error=True)
+    failed[0]['worker'] = 'fix'
+    with TestCase().assertRaisesRegex(AssertionError, 'image missing at read time in fix'):
+        check_tool_timing(convert[:1] + failed + convert[1:] + image)
+    with TestCase().assertRaisesRegex(AssertionError, 'fixed sleep'):
+        check_tool_timing(operation('bash', {'command': 'dwebp p.webp -o p.png; sleep 1; ls p.png'}) + image)
+
+    def read_skill(name):
+        path = script.parents[2] / name / 'SKILL.md'
+        return operation('read', {'path': str(path)}, path.read_text())
+
+    def save_trace(path, events, time, cwd=trial):
+        message = dict(role='assistant', model='system.ai.claude-opus-5-5', provider='isaac',
+                       thinkingLevel='medium', timestamp=time, stopReason='stop', content=[])
+        trace = [dict(type='session', cwd=str(cwd)), *events,
+                 dict(type='message_end', message=message), dict(type='agent_end')]
+        path.write_text(''.join(json.dumps(event) + '\n' for event in trace))
+
+    def launch(role, time, redirect=None):
+        command = 'pi --mode json -p task ' + (redirect or f'> logs/{role}.jsonl')
+        start, end = operation('bash', {'command': command})
+        call = start['toolCallId']
+        request = dict(role='assistant', model='system.ai.claude-opus-5-5', provider='isaac',
+                       thinkingLevel='medium', timestamp=time, stopReason='toolUse',
+                       content=[dict(type='toolCall', id=call)])
+        result = dict(role='toolResult', timestamp=time+2, toolCallId=call, isError=False)
+        return [dict(type='message_end', message=request), start, end, dict(type='message_end', message=result)]
+
+    assert list(worker_launches(
+        'pi --mode json -p "read; compare && write" > logs/outline.jsonl 2> logs/errors.jsonl '
+        '&& jq -c . logs/outline.jsonl > logs/replies.jsonl')) == ['outline']
+    assert list(worker_launches('env KUMU_HOME=home pi --mode=json 2>&1 >logs/fix.jsonl; echo done')) == ['fix']
+    assert list(worker_launches('pi --mode json -p task > logs/outline.jsonl 2>> logs/errors.jsonl')) == ['outline']
+    assert list(worker_launches('pi --mode json -p task2>logs/fix2.jsonl 3>>logs/debug.jsonl')) == ['fix2']
+    assert list(worker_launches('./logs/run_worker.sh produce; echo done')) == ['produce']
+
+    evidence, diagram, japanese = map(read_skill, OUTLINE_SKILLS)
+    brief = operation('write', {'path': 'plan.md'})
+    outline = operation('write', {'path': './outline.md'})
+    reads = evidence + diagram + japanese
+    author = logs / 'outline.jsonl'
+    save_trace(trial.with_suffix('.log'), reads + brief, 7)
+    trial_events(trial)
+    save_trace(trial.with_suffix('.log'), brief + launch('outline', 4), 7)
+    with TestCase().assertRaisesRegex(AssertionError, 'missing worker log'):
+        trial_events(trial)
+    save_trace(author, reads + outline, 5, cwd=logs)
+    with TestCase().assertRaises(AssertionError):
+        trial_events(trial)
+    save_trace(author, operation('read', {'path': 'plan.md'}) + reads + outline, 5)
+    trial_events(trial)
+    for bad in [diagram + japanese + outline + evidence, reads[:-1] + outline, reads,
+                brief + reads + outline, reads + operation('write', {'path': 'outline.md'}, error=True),
+                evidence + diagram + japanese[:1] + [dict(japanese[1], isError=True)] + outline,
+                evidence + diagram + japanese[:1] + [dict(japanese[1], result={'content': [{'text': 'partial'}]})] + outline]:
+        save_trace(author, bad, 5)
+        with TestCase().assertRaises(AssertionError):
+            trial_events(trial)
+    save_trace(author, reads + outline, 1)
+    with TestCase().assertRaisesRegex(AssertionError, 'Unmatched worker'):
+        trial_events(trial)
+    save_trace(trial.with_suffix('.log'), brief + launch('research', 1) + launch('outline', 4), 7)
+    save_trace(logs / 'research.jsonl', reads + operation('write', {'path': 'research.md'}), 2)
+    save_trace(author, diagram + japanese + outline, 5)
+    trial_events(trial)
+    save_trace(author, diagram + outline, 5)
+    with TestCase().assertRaisesRegex(AssertionError, 'mats-japanese'):
+        trial_events(trial)
+    save_trace(author, diagram + japanese + outline, 5)
+    save_trace(logs / 'final.jsonl', image, 8)
+    with TestCase().assertRaisesRegex(AssertionError, 'Missing final launch'):
+        trial_events(trial)
+    save_trace(trial.with_suffix('.log'), brief + launch('research', 1) + launch('outline', 4) + launch('final', 7), 10)
+    assert any(e.get('worker') == 'final' and e['toolName'] == 'read' for e in trial_events(trial))
+    for role in ('fix', 'fix2'):
+        orphan = logs / f'{role}.jsonl'
+        save_trace(orphan, image, 6)
+        with TestCase().assertRaisesRegex(AssertionError, f'Missing {role} launch'):
+            trial_events(trial)
+        orphan.unlink()
+    save_trace(logs / 'fix2.jsonl', image, 11)
+    revision = launch('fix2', 10, '1> "./logs/fix2.jsonl" 2> logs/fix2.jsonl.stderr; echo done > logs/meta.jsonl.txt')
+    save_trace(trial.with_suffix('.log'), brief + launch('research', 1) + launch('outline', 4)
+               + launch('final', 7) + revision, 13)
+    assert any(e.get('worker') == 'fix2' for e in trial_events(trial))
+    (logs / 'fix2.jsonl').unlink()
+    save_trace(logs / 'research.jsonl', evidence + operation('write', {'path': 'research.md'}), 5)
+    save_trace(trial.with_suffix('.log'), brief + launch('research', 4) + launch('outline', 4) + launch('final', 7), 10)
+    with TestCase().assertRaisesRegex(AssertionError, 'Research must precede outlining'):
+        trial_events(trial)
+print('delegated outline reads and final export OK')

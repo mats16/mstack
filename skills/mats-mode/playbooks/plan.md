@@ -1,20 +1,20 @@
-# 実行できる計画にする
+# Make plans executable
 
-**目的**　施策の進め方や実習の段取りを決める。
+**Purpose** Decide how to carry out initiatives and how to sequence hands-on workshops.
 
-1. 施策ごとに現在地、目標、依存条件を整理する。希望の期限と実行可能な見込みを分ける。
-2. 節目ごとに担当、終了条件、次の作業に渡す成果物を並べる。未割当の役割は依頼事項にする。
-3. PoC は対象外、利用データ、評価方法、終了時の判断を明記する。実習候補は業務説明・利用画面の流れ・構成図の3枚で一組とし、当日用には班別の準備と各手順の終了時刻を添える。
-4. 最初に必要な合意と、依存条件が満たされなかった場合の対応を示す。
+1. For each initiative, organize the current state, goal, and dependencies. Separate desired deadlines from feasible estimates.
+2. For each milestone, list the owner, exit criteria, and deliverables handed to the next task. Turn unassigned roles into requests.
+3. For a PoC, state what is out of scope, the data used, the evaluation method, and the decision at completion. Make each hands-on candidate a set of three slides covering the business description, the screen flow, and the architecture diagram, and for the day itself add per-group preparation and the end time of each step.
+4. Show the agreements needed first and what to do if dependencies are not met.
 
-**完了条件**　担当者が自分の初手、必要な入力、完了の判定、引き渡し先を特定できる。
+**Done when** Owners can identify their first move, required inputs, completion criteria, and handoff destination.
 
-## アカウント計画
+## Account plans
 
-製品ごとに章を独立させ、現在地・目標・戦略・節目・月次点検・相談事項を閉じる。顧客がその用途を話した部署だけ試算に含める。商談名だけの候補、別製品の PoC は除外理由を記録。会社、部門、チームを区別し、人数、対象事業、現行基盤とデータ経路を章内で照合する。
+Give each product a self-contained chapter that closes out the current state, goal, strategy, milestones, monthly review, and discussion items. Include in estimates only the departments where the customer described that use. Record exclusion reasons for candidates that are only a deal name and for PoCs of other products. Distinguish company, division, and team, and reconcile headcount, target business, current platform, and data paths within the chapter.
 
-業務での利用、データ整備、基盤と統制の各行に、誰が何を何人で試し次に何を決めるかを置く。リリース後に小規模な試行を挟み、目標から人数を逆算しない。未達なら見込みと不足分を示す。顧客配布時は見立てと社内依頼を別の内部記録に移す。社内版では予算・申請などの見立ては根拠とともに仮説として本文に示す。判断に関係しない社内連絡だけをノートへ。
+In each row for business use, data preparation, and platform and governance, state who tries what with how many people and what they decide next. Insert a small pilot after release, and do not back-calculate headcount from the goal. If the goal will be missed, show the forecast and the shortfall. When distributing to the customer, move assessments and internal requests to a separate internal record. In the internal version, present assessments such as budget and approvals in the body as hypotheses with their basis. Put only internal communications unrelated to decisions in the notes.
 
-## 実習・定例
+## Hands-on workshops and regular meetings
 
-題材ごとに班、入力例、権限、準備物、成果の確認手順を付ける。製品をまたぐ説明は先に全体の操作順と現在地を示す。定例はチームごとに前回からの変化、未決数、次の担当と期限を対応させる。日程には施策ごとの節目を置く。
+For each topic, attach groups, sample inputs, permissions, materials to prepare, and steps for checking results. When an explanation spans products, first show the overall order of operations and the current position. For regular meetings, map each team to its changes since last time, number of open items, and next owner and deadline. Place each initiative's milestones on the schedule.

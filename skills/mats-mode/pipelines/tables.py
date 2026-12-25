@@ -18,10 +18,10 @@ try:
     data = viewer.read_text().split('id="kumu-data">', 1)[1].split('</script>', 1)[0]
     deck = json.loads(data)['deck']
     if deck['format'] != 'kumu-scene/1':
-        parser.error('未対応の形式です。描画画像で表を確認してください')
+        parser.error('Unsupported format. Check the rendered images for tables.')
     pages = deck['pages']
     numbers = [i for i, page in enumerate(pages, 1) if has_table(page['nodes'])]
 except (IndexError, KeyError, TypeError, ValueError):
-    parser.error('Kumu の表示データを読み取れません。描画画像で表を確認してください')
+    parser.error('Cannot read Kumu viewer data. Check the rendered images for tables.')
 
-print(f'表を含む頁 {len(numbers)}/{len(pages)}', *numbers)
+print(f'Pages with tables {len(numbers)}/{len(pages)}', *numbers)

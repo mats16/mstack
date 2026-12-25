@@ -1,19 +1,19 @@
-# 一本の記事・発表を解説する
+# Explain a single article or talk
 
-**目的**　読者が原文の主張を一つの実例で説明でき、自分の場面で何を試すか判断できる。
+**Goal** The reader can explain the source's claims with one concrete example and decide what to try in their own situation.
 
-1. SNS のリンク先が記事なら本文・著者・公開日・図を確認。投稿は発見の経緯に留める。投稿自体が対象ならその本文を扱う。全文が取れなければ抜粋の範囲を明示し、見えない章を推測しない。
-2. [案件把握](../../mats-brief/SKILL.md) に沿い、読者の困り事と持ち帰る判断を提案する。相談が必要なら記事の特定後に案を示し、返答を待つ。原文をたどる間に、本文、原図、引用先を分けて調べてよい。
-3. 元記事のリンクは表紙に一度。最初の本文で実際の画面か原図、誰がいつ何を発表したか、この解説が補う点を示す。使えない画像は捏造せず題名と短い引用で識別。外部の補足は当該頁にだけ出典を付ける。作業用には全主張と図の根拠を残す。非公式の再現にはその旨を明記。
-4. [構成](../../mats-story/SKILL.md) で読者の経験から問いを立てる。発表では、症状を見せる場面と、問いに対する著者の答えを示す場面を分ける。短編なら統合。長編は冒頭に問いと章の対応、多数の失敗例には参照頁を付ける。原文の分類と解説者の整理を区別。引用された事例や異論は一次資料まで戻り、適用条件を補う。
-5. 同じ例で失敗時と改善後の責任・受け渡し・検証結果を図示。複数の役割が主題なら [図解](../../mats-diagram/SKILL.md) で全体の関係を一枚にまとめる。役割の数を成功条件にしない。原因を切り分けるなら、各回答の行き先が見える分岐図を使う。事前の点検も目的なら、読者が印を付けられる項目と対策の参照頁を別にまとめる。
+1. If a social media post links to an article, check the article's body, author, publication date, and figures. Mention the post only as how the article was found. If the post itself is the subject, work with its text. If the full text is unavailable, state the extent of the excerpt and do not guess at sections you cannot see.
+2. Following [Understanding the brief](../../mats-brief/SKILL.md), propose the reader's problem and the decision they will take away. If you need to consult the user, present your proposal after identifying the article and wait for a reply. While tracing the source, you may investigate the body, original figures, and cited sources separately.
+3. Link the original article once, on the cover. In the first body slide, show the actual screen or an original figure, who presented what and when, and what this explanation adds. If an image cannot be used, do not fabricate one. Identify it by its title and a short quote. Cite external supplements only on the slide where they appear. Keep the evidence for every claim and figure in the working notes. Label unofficial reproductions as such.
+4. Using [Story structure](../../mats-story/SKILL.md), frame the question from the reader's experience. For talks, separate the scene that shows the symptom from the scene that shows the author's answer to the question. For short pieces, combine them. For long pieces, map the question to chapters at the start, and add reference slides when there are many failure cases. Distinguish the source's classification from the explainer's own organization. Trace cited cases and objections back to primary sources, and add the conditions under which they apply.
+5. Using the same example, diagram the responsibilities, handoffs, and verification results in the failing state and after improvement. If multiple roles are the subject, use [Diagrams](../../mats-diagram/SKILL.md) to show the overall relationships on one slide. Do not make the number of roles a success criterion. To isolate causes, use a branching diagram that shows where each answer leads. If pre-checks are also a goal, separately compile items the reader can tick off and reference slides for countermeasures.
 
-結びでは冒頭の困り事に戻り、次に何を一つ試すかを読者が選べる言葉で締める。
+In the closing, return to the opening problem and end with wording that lets the reader choose one thing to try next.
 
-**完了条件**　初見の人が著者の主張、解説者の補足、実践時の条件を分けて説明できる。
+**Done when** A first-time reader can separately explain the author's claims, the explainer's additions, and the conditions for putting them into practice.
 
-## Kumu での仕上げ
+## Finishing in Kumu
 
-表紙に原文の題名、著者、日付、リンクをまとめる。投稿経由なら原文への直接リンクを優先。本文頁の JSON の citation と描画した脚注を通覧し、同じ記事の章名や「前掲記事」だけの行は削除する。章との対応は plan.md に残す。留保を消さず、外部出典と区別する。原典ごとに別の出典を添える一般手順よりこの指定を優先する。
+Put the source's title, author, date, and link together on the cover. If the source was found through a post, prefer a direct link to the source. Review the citations in the body slides' JSON and the rendered footnotes, and delete lines that give only a chapter name from the same article or only 「前掲記事」. Keep the chapter mapping in plan.md. Do not remove caveats, and keep them distinct from external sources. This instruction takes precedence over the general procedure of adding a separate citation for each source.
 
-初稿と納品版で [記事解説の出力検査](../pipelines/slides.md) の article.py を実行し、結果を作業記録に残す。
+Run article.py from [Article explanation output checks](../pipelines/slides.md) on the first draft and the delivered version, and record the results in the working notes.

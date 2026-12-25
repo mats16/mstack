@@ -1,24 +1,24 @@
-# 一例を最後まで追う
+# Follow one example to the end
 
-**目的**　仕組みを理解し、操作を再現する。
+**Goal** Understand the mechanism and reproduce the operation.
 
-1. 読者がつまずく操作と成功時の出力を選ぶ。説明に使う一件の入力を固定する。
-2. 利用者が見る画面で入力、操作、結果を順に示す。同じ例で内部の処理経路を別の図にする。
-3. 技術者向けには正式な機能名とリソース名、入出力、呼出順、失敗条件、課金単位を補う。方式を比較するときは変わる経路だけを強調する。
-4. 失敗例を一つ示し、読者が自力で試せる最小の操作と期待結果で閉じる。
+1. Choose the operation where readers stumble and the output on success. Fix a single input to use throughout the explanation.
+2. Show the input, operation, and result in order on the screen the user sees. Use the same example in a separate diagram of the internal processing path.
+3. For engineers, add official feature and resource names, inputs and outputs, call order, failure conditions, and billing units. When comparing approaches, highlight only the paths that differ.
+4. Show one failure case, and close with the smallest operation readers can try on their own and its expected result.
 
-**完了条件**　図だけで入力と出力の対応が追え、読者が成功と失敗を見分けられる。
+**Completion criteria** The figures alone let readers trace how inputs map to outputs, and readers can tell success from failure.
 
-本編の各章は具体例が一歩進むところを中心に組む。冒頭に問いの一覧と事例の対応表を重ねず、実際の入力と、何が分かれば答えられるのかを見せる。設定、処理、出力は同じ名前・値を使ってつなぐ。細かな仕様を網羅する一覧は必要なものだけ付録に集める。結びは冒頭の問いに実例で答え、読者が試す一手を示す。
+Build each chapter of the main section around the point where the concrete example advances one step. Do not stack a list of questions and a case mapping table at the start. Instead, show the actual input and what readers need to know to answer. Connect settings, processing, and output using the same names and values. Gather only the necessary exhaustive spec lists in the appendix. Close by answering the opening question with the example and showing one step readers can try.
 
-「詳しく」「枚数は増えてよい」でも、使える機能をすべて一章ずつ紹介する必要はない。本編は問いから成功・失敗の判定までを最短で通す。用語は出てきた場所で説明し、同じ内容の予告・章扉・まとめを重ねない。別の目的で引く環境別の設定値や完全なコードは、必要なら手元で使える別紙にまとめ、本編から場所を示す。本編だけで成功と失敗を判定できるか試す。例えば「一覧で五つのツールを確認する」なら、照合する名前をその場に残す。実行条件と未確認の範囲も保つ。
+Even with requests like 「詳しく」 or 「枚数は増えてよい」, there is no need to give every available feature its own chapter. The main section takes the shortest path from the question to judging success or failure. Explain terms where they appear, and do not stack previews, chapter dividers, and summaries with the same content. If needed, put environment-specific settings or complete code that readers look up for other purposes in a separate handout they can use at hand, and point to its location from the main section. Test whether the main section alone lets readers judge success and failure. For example, for 「一覧で五つのツールを確認する」, keep the names to cross-check right there. Also keep the execution conditions and the unverified scope.
 
-## 技術解説
+## Technical explanations
 
-初見の製品は一枚で用途、使う人、既存の業務のどこに入るかを示す。研究上の手法、実装名、提供機能を区別する。仕様上の限界は入力例を内部処理まで追って再現し、どの段階で情報が失われるかを示す。AI による判定は段ごとに使用モデルと出力、後段の計算を分ける。
+For a product readers have not seen before, show on one slide what it is for, who uses it, and where it fits in existing work. Distinguish research methods, implementation names, and provided features. Reproduce spec limitations by tracing an input example through internal processing, and show at which stage information is lost. For AI-based judgments, separate the model used and its output at each stage from downstream calculations.
 
-## 操作ガイド
+## Operation guides
 
-最初に何がインストールされ、どのフォルダで有効か、何が残り次にどう使われるかを示す。自動設定される環境と、手動設定で動作を確認した環境を区別。初回の最短経路を先に通し、派生手順は後ろに置く。
+First show what gets installed, which folder it is active in, and what remains and how it is used next. Distinguish environments that are configured automatically from environments where manual configuration was verified to work. Cover the shortest first-time path first, and put variant procedures after it.
 
-画面は操作対象に印を付ける。端末は一窓一コマンド、入力と応答を見分けられるようにし、コピー時に余計な記号を含めない。失敗は実際の応答と成功例、該当バージョンと原因箇所を照合。秘密値を伏せ、省略を明示する。
+Mark the target of each operation on screen. For terminals, use one window per command, make input and responses distinguishable, and keep extra symbols out of copied text. For failures, cross-check the actual response against the success example, the relevant version, and the location of the cause. Mask secret values and make omissions explicit.

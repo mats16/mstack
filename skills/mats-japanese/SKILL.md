@@ -1,13 +1,13 @@
 ---
 name: mats-japanese
-description: 日本語の資料を通読し、翻訳調、用語の揺れ、主語と対象の省略による誤読を直す。英語版の翻訳にも使う。
+description: "Read Japanese materials end to end and fix translationese, inconsistent terminology, and misreadings caused by omitted subjects and objects. Also used for English-version translations."
 ---
-# 読み上げて意味を照合する
+# Read aloud and check the meaning
 
-顧客向けは[配布範囲](../principle-separate-audiences/SKILL.md)に従う。「全社で利用中とみられる」を「全社で利用中」と直さない。営業部の利用だけが確認できたなら「営業部で利用中」とする。
+For customer-facing materials, follow [Distribution](../principle-separate-audiences/SKILL.md). Do not change 「全社で利用中とみられる」 to 「全社で利用中」. If only use in the sales department is confirmed, write 「営業部で利用中」.
 
-1. 見出しだけを順に読み、問いと答えがつながるか確認。次に本文・図・ノートを読み、誰が何をどうするかを復元する。「書くのは1人」なら計画を書く人も含むのか確認し「コードを変更する担当は1人」に絞る。
-2. 直訳に戻って意図を確認する。運用の boring は文脈次第で「安定して手がかからない」。発表で「詰まり所」「体数」といった略し方が続いたら、「どの作業に時間がかかるか」「何体のエージェントを使うか」と言い直してみる。感嘆符や英語の強調を機械的に移さない。正式な製品名は維持し、機能名と訳語を同言語の公式文書に合わせる。初出で役割を説明。現在・従来・新旧は日付や版で限定する。
-3. 図の短いラベルや見出しを、聞き手に説明する一文に戻す。「席を1段ずつ足す」なら、増えるのが担当者か役割かを原文で確かめ、「必要になった役割を一つずつ追加する」などと書く。「結果の確かめ」は「結果を確かめる」か「結果の確認」に。「効率化を実現」は誰のどの作業が減るのかを示す。意味を補えないときは推測せず原典へ戻る。
-4. 二言語版は頁順、図のラベル、単位、例外、リンクを対照。英語は DM Sans、日本語は Noto Sans JP を基本に利用可能な書体で再描画。PDF しかない場合も文字と図を編集可能に組み直し、原版と並べて確認する。手動改行で収めない。
-5. 影響の大きな言い換えは原文と修正後を記録する。短くして条件が消えたら戻す。
+1. Read only the headings in order and check that the questions and answers connect. Then read the body, diagrams, and notes, and reconstruct who does what and how. For 「書くのは1人」, check whether it includes the person who writes the plan, and narrow it to 「コードを変更する担当は1人」.
+2. Go back to a literal translation to confirm the intent. In operations, boring can mean 「安定して手がかからない」 depending on context. If a talk keeps using abbreviations like 「詰まり所」 or 「体数」, try rephrasing them as 「どの作業に時間がかかるか」 or 「何体のエージェントを使うか」. Do not mechanically carry over exclamation marks or English emphasis. Keep official product names, and match feature names and translated terms to the official documentation in the same language. Explain roles at first mention. Qualify 現在, 従来, and 新旧 with dates or versions.
+3. Turn short diagram labels and headings back into a sentence that explains them to listeners. For 「席を1段ずつ足す」, check in the source whether what increases is people or roles, and write something like 「必要になった役割を一つずつ追加する」. Change 「結果の確かめ」 to 「結果を確かめる」 or 「結果の確認」. For 「効率化を実現」, show whose work and which task is reduced. If you cannot fill in the meaning, do not guess. Go back to the source.
+4. For bilingual versions, compare slide order, diagram labels, units, exceptions, and links. Re-render with available fonts, using DM Sans as the default for English and Noto Sans JP for Japanese. Even if only a PDF exists, rebuild the text and diagrams in editable form and check them side by side with the original. Do not use manual line breaks to make text fit.
+5. Record the original and revised wording for high-impact rephrasings. If shortening drops a condition, restore it.

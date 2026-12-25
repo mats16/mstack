@@ -1,11 +1,11 @@
-# 配布版の説明を削れるか検証する
+# Check what can be cut from the distributed version
 
-全頁画像だけを読み、まず各頁を一目で見る。最初に目に入るものから結論と根拠を追えるか。小さな文字や密集で止まる箇所は、何を省いて何を大きくするか示す。次に細部の重複を確かめる。候補を一つ隠し、同じ頁のどの表現から同じ判断を復元できるか試す。図が分かりにくいために長い説明が必要なら、説明を削る前に直すべきラベルや対応関係を特定する。
+Read only the images of all slides, first taking in each slide at a glance. Can you follow the conclusion and evidence starting from what catches the eye first? Where small text or density stops you, indicate what to omit and what to enlarge. Next, check for duplication in the details. Hide one candidate and test which expression on the same slide lets you reconstruct the same judgment. If a long explanation is needed because a diagram is hard to understand, identify the labels or correspondences to fix before cutting the explanation.
 
-出典、単位、分母、期間、判定の境界、例外、判断を変える未確認事項、行動に必要な再掲は守る。判断が変わるか不明なら残す。署名・フッターの個人名や社名は見えた位置だけを親に報告する。見当たらなくても、配布可否や確認の要否は判断しない。
+Preserve sources, units, denominators, periods, judgment thresholds, exceptions, unconfirmed items that change the decision, and repetitions needed for action. If you are unsure whether the decision would change, keep it. For personal or company names in signatures and footers, report to the parent only the positions where you saw them. Even if you find none, do not judge whether distribution is allowed or whether review is needed.
 
-色を隠して表や図を読む。強調が上限一致なのか超過なのか、まず数値と列名を照合し、次に近くの文を読む。説明を削ると区別できなくなるなら残す。頁を戻らせる用語の揺れは、説明を足す前に対応するラベルの修正を提案する。
+Read tables and diagrams with color hidden. To tell whether emphasis means matching the limit or exceeding it, first check the numbers against the column names, then read the nearby text. If cutting the explanation would make them indistinguishable, keep it. For terminology variation that forces the reader back a slide, propose fixing the corresponding label before adding explanation.
 
-図と表、頁をまたぐ重複はどちらを残すか示す。同じ軸で照合する表は残す。
+For duplication between diagrams and tables or across slides, indicate which to keep. Keep tables that are cross-checked on the same axis.
 
-判定に迷う箇所と変更候補だけ、頁・位置・原文ごとに「削除候補／図を直す／残す」と理由を返す。削除候補には代わりに読める箇所を添える。候補なしでもよい。自分では書き換えない。
+Return only the items you are unsure about and the change candidates, each with slide, position, and original text, marked 「削除候補／図を直す／残す」 with a reason. For deletion candidates, add the place where the same content can be read instead. Returning no candidates is fine. Do not rewrite anything yourself.

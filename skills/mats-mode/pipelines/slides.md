@@ -1,27 +1,27 @@
-# スライド制作の二段階レビュー
+# Two-stage review for slide production
 
-親が [分担ルール](../worker.md) に従い、別々の文脈で制作前に2件、全頁描画後に4件を実行する。委任と資料のモデルへの入力が許可された範囲で行う。Pi では下記の review.py を使う。P はこのファイルのあるディレクトリの絶対パス、MODEL は親と同じプロバイダー付き Pi モデル ID（例 isaac/system.ai.claude-opus-5-5）。指定があれば優先。Python 3 と Pi が必要。コマンド例の入力は実際に使った素材に置き換える。役割ごとに別プロセスでツールなし。入力は必要なファイルだけ明示し、機密を含むディレクトリを一括で渡さない。
+Following the [division-of-labor rules](../worker.md), the parent runs two reviews before production and four after all slides are rendered, each in a separate context. Do this only within the scope where delegation and passing materials to models are permitted. In Pi, use review.py below. P is the absolute path of the directory containing this file, and MODEL is a provider-qualified Pi model ID matching the parent (e.g. isaac/system.ai.claude-opus-5-5). Explicit instructions take precedence. Python 3 and Pi are required. Replace inputs in the command examples with the materials actually used. Each role runs in a separate process without tools. Specify only the needed files as input, and never pass directories containing confidential data wholesale.
 
-1. 構成が決まったら、依頼と合意を含む plan.md を用意。出典名だけでは照合できない。出所・日付・該当箇所がわかる原文抜粋と、判断に使った原図や表の画像を両段階の出典役に渡す。渡せなかった素材は親が確認する。構成と原典を並行照合。審査中も仮データでの試作や別の章の調査は進めてよい。重大な抜けや裏付けのない主張を解消してから該当頁を確定する。
-2. **表の点検**　初稿と修正後に `kumu html deck/deck.json --out preview` でその版を書き出し、`python3 "$P/tables.py" preview/index.html` で表のある頁番号を確認（出力先は版ごとに分ける）。HTML を作れない場合や未対応の形式では描画画像から拾う。章扉で区切り、各章の本文の何頁に表があるかを数える。隣り合う表や章に散らばる一覧を縮小画像で見比べる。各表で読み手が照合する行と列を答えられなければ、[図解](../../mats-diagram/SKILL.md) に戻って統合か実例への変更を試す。手順の下に同じ一覧を足した場合は重複を削る。照合に必要な表は件数で落とさない。変更前後の頁と残した理由を記録する。
-3. 新規出力先に全頁を描画。入力順と枚数を deck.json と照合。委任前に親が画像上の既定の署名・フッターも配布条件と照合し、対象外の情報があれば除いて再描画する。初見役と推敲役にはそれぞれ全頁画像だけ、[想定聴講者](../../mats-review/audience.md) には全頁画像と合意済みの立場・予備知識だけ、出典役には同じ画像と原典を渡す。親が別にノートとリンクを照合し、[日本語](../../mats-japanese/SKILL.md) と全体の構成を検査する。
+1. Once the outline is decided, prepare plan.md including the request and agreements. Source names alone cannot be checked. Give the source reviewer at both stages excerpts of the original text showing origin, date and relevant passage, plus images of the original figures and tables used for decisions. The parent checks any material that could not be passed. Check the outline against the originals in parallel. During review, prototyping with placeholder data or researching other sections may continue. Resolve major gaps and unsupported claims before finalizing the affected slides.
+2. **Table check** For the first draft and after revisions, export that version with `kumu html deck/deck.json --out preview` and confirm which slide numbers have tables with `python3 "$P/tables.py" preview/index.html` (use a separate output directory per version). If HTML cannot be produced or the format is unsupported, pick them out from rendered images. Divide by section title slides and count how many body slides in each section have tables. Compare adjacent tables and lists scattered across sections in thumbnails. If you cannot answer which rows and columns the reader cross-references in each table, go back to [Diagrams](../../mats-diagram/SKILL.md) and try merging them or replacing them with concrete examples. If the same list was added below a procedure, remove the duplicate. Do not drop tables needed for cross-referencing because of their count. Record the before and after slides and the reasons for keeping them.
+3. Render all slides to a new output directory. Check input order and slide count against deck.json. Before delegating, the parent also checks default signatures and footers in the images against distribution conditions, removes any out-of-scope information and re-renders. Give the first-time reader and the editing reviewer only the full set of slide images each, the [audience](../../mats-review/audience.md) the full set of slide images plus only the agreed role and background knowledge, and the source reviewer the same images and the originals. The parent separately checks notes and links, and inspects the [Japanese](../../mats-japanese/SKILL.md) and the overall outline.
 
-[モデル選択ガイド](../models.md) に従い、通常は `--parent-model` で役別設定を反映する。今回だけ全役に同じモデルを明示指定されたときのみ `--model` に替える。推論予算はどちらも保存値を使う。
+Following the [model selection guide](../models.md), normally use `--parent-model` to apply per-role settings. Switch to `--model` only when explicitly told to use the same model for all roles this time. Both use the saved reasoning budget.
 
-Pi では各コマンドを直接実行し、固定時間待ちやバックグラウンド起動はしない。Arena は構成レビューの指摘を反映してから起動する。
+In Pi, run each command directly, without fixed-time waits or background launches. Launch Arena after incorporating findings from the outline review.
 
-聴講者は実際の参加者から主対象を一つ選ぶ。初回・再審査とも社内向けなら立場に「社内」、顧客向けなら「顧客側」と明記する。職種が分からなければ配布先の区分だけでよい。`--audience` には担当業務と専門領域を記し、紹介する製品の利用経験は分かる場合だけ別に添える。肩書だけで知識や権限を決めない。例：
+Choose one primary audience from the actual attendees. For both the first review and rechecks, state 「社内」 in the role for internal audiences and 「顧客側」 for customer audiences. If the job function is unknown, the distribution category alone is enough. In `--audience`, describe responsibilities and area of expertise, and add experience with the product being presented separately only if known. Do not infer knowledge or authority from titles alone. Examples follow.
 
-- テックリード：現行処理を知り、変更と運用を担当する。
-- CTO：技術投資と展開範囲を判断する。
-- データサイエンティスト：分析手法を選び、モデルの評価結果を業務に使えるか判断する。
-- データエンジニア：データの取り込み・変換を設計し、品質と更新頻度を管理する。
-- インフラ・SRE：可用性を設計し、監視や障害時の復旧を担当する。
-- 営業などの非技術職：顧客の業務や商談に詳しく、提案内容を顧客に説明する。
+- Tech lead — knows the current processing and is responsible for changes and operations.
+- CTO — decides technology investment and rollout scope.
+- Data scientist — chooses analysis methods and judges whether model evaluation results are usable for the business.
+- Data engineer — designs data ingestion and transformation, and manages quality and update frequency.
+- Infrastructure/SRE — designs for availability and is responsible for monitoring and incident recovery.
+- Non-technical roles such as sales — know the customer's business and deals well, and explain proposals to the customer.
 
-出典役には構成・描画後・再審査とも、顧客配布なら `--distribution 顧客向け`、社内共有なら `--distribution 社内向け` を指定する。その他の用途は省略する。ホストでの委任でも出典役に配布区分を伝える。
+For the source reviewer, at the outline, post-render and recheck stages alike, specify `--distribution 顧客向け` for customer distribution and `--distribution 社内向け` for internal sharing. Omit it for other uses. When delegating on the host, also tell the source reviewer the distribution category.
 
-初回は Bash で、描画後に deck.json の頁順・枚数と照合した全画像を配列に明記する。以下は3枚の例。追加レビューでも同じシェルの配列を使い、ファイル名順で集め直さない。
+For the first run, use Bash and, after rendering, list in an array every image checked against the slide order and count in deck.json. Below is a three-slide example. Use the same shell array for additional reviews, and do not re-collect images by filename order.
 
 ```bash
 python3 "$P/review.py" plan --distribution 顧客向け --parent-model "$MODEL" --out agents/plan-1 --inputs plan.md --sources source/article.md source/figure.png
@@ -29,31 +29,31 @@ images=(preview/p1.webp preview/p2.webp preview/p3.webp)
 python3 "$P/review.py" deck --distribution 顧客向け --audience "顧客側の倉庫の現場責任者。現行の検品手順は知っている" --parent-model "$MODEL" --out agents/deck-1 --inputs "${images[@]}" --sources source/article.md source/figure.png
 ```
 
-追加の立場はホストの独立委任か、Pi でその立場だけに絞って確認する。立場ごとに属性と出力先を変える。
+Check additional roles through independent delegation on the host, or in Pi by limiting the check to that role. Change the attributes and output directory for each role.
 
 ```bash
 : "${images[0]:?初回の確認済み画像配列が必要です}"
 python3 "$P/review.py" deck --recheck audience --audience "${AUDIENCE:?立場を指定}" --parent-model "$MODEL" --out agents/audience-2 --inputs "${images[@]}"
 ```
 
---audience の例は案件に合わせて置き換え、正解や内部メモを含めない。聴講者の属性と配布区分が両方とも不明な場合に限り `--audience` を省略し、audience.md で対象を特定できたか確認する。出力先は毎回新しくする。終了コードをパイプで隠さず、全役の終了と回答内容を確認。ホストの独立委任で代替する場合も同じ入力境界を守る。禁止・利用不能・失敗なら未実施の役割と理由を残し、親が同じ観点で点検。別モデルへ勝手に切り替えない。
+Replace the --audience examples to fit the project, and do not include correct answers or internal notes. Omit `--audience` only when both the audience attributes and the distribution category are unknown, and check whether audience.md identified the target. Use a new output directory every time. Do not hide exit codes with pipes, and confirm that every role finished and check its response. When substituting independent delegation on the host, keep the same input boundaries. If a role is prohibited, unavailable or fails, record the unrun roles and the reasons, and the parent checks from the same perspective. Do not switch to another model on your own.
 
-各段階で指摘ごとに ID、頁、観察と根拠、採否と理由、変更、再確認結果を案件内に記す。重複は ID で対応づける。出典役が原典との整合を確認しても、初見役が提案を決定と読んだら表現の問題として扱う。原典にない答えを補う代わりに、未決だと伝わったかを見る。
+At each stage, record within the project, for each finding, its ID, slide, observation and evidence, accept/reject decision and reason, change, and recheck result. Map duplicates by ID. Even if the source reviewer confirms consistency with the originals, treat it as a wording problem if the first-time reader read a proposal as a decision. Instead of supplying answers not in the originals, check whether the matter came across as undecided.
 
-削除を採用した箇所はすべて、親が削除前の文と修正版の画像を照合する。条件や例外を含めて同じ判断ができる箇所を指摘 ID ごとに記録し、復元できなければ必要な情報を戻して再描画する。修正版だけを見る推敲役は、消えた情報の有無を検証できない。
+For every accepted deletion, the parent compares the pre-deletion text with the revised images. Record for each finding ID where the same judgment, including conditions and exceptions, can still be made, and if it cannot be recovered, restore the necessary information and re-render. The editing reviewer, who sees only the revised version, cannot verify whether information was lost.
 
-## 比較元が指定された場合
+## When a comparison baseline is specified
 
-共通する問いに限り、両方の描画を同じ幅で比べる。初見の図から経路を追えるか、同じ形が続いて読み疲れないか、文字量と余白が釣り合うか、実例から行動と留保を判断できるかを別々に記録する。長さや表の少なさだけで優劣を決めない。独立比較では制作手順や新旧のラベルを渡さず、提示順を入れ替えた結果が割れた点も残す。改善を求められた点が劣るときは該当区間を作り直し、同じ問いで確認する。
+Compare renders of both at the same width, only for shared questions. Record separately whether a first-time viewer can trace the paths in the diagrams, whether repeated identical layouts cause reading fatigue, whether text volume and whitespace are balanced, and whether actions and caveats can be judged from the examples. Do not judge which is better by length or fewer tables alone. In independent comparisons, do not pass production steps or old/new labels, and also record points where results diverged when the presentation order was swapped. Where a point you were asked to improve is worse, rebuild that section and check it with the same questions.
 
-## 再審査と終了
+## Rechecks and completion
 
-初回は各段階の全担当を実行する。以後は親が指摘をまとめ、**何が読めれば解消か**を指摘 ID ごとに決めて修正と再描画を制作担当に委任する。レビューは依頼を変更しない。答えのない質問を埋めるために新たな承認条件を作らない。
+The first time, run every reviewer at each stage. Afterward, the parent consolidates the findings, decides per finding ID **what must be readable for it to count as resolved**, and delegates the fixes and re-rendering to the production worker. Reviews do not change the request. Do not invent new acceptance criteria to fill in unanswerable questions.
 
-- **親が確認して終了**：判断を変えない言い換え・余白・好みの差、未決と正しく伝わった事項。任意の改善は見送ってよい。編集したら lint、再描画、変更画像の再読、閲覧版の再出力は省かない。
-- **対象を絞って再審査**：問いや順序を変えたら `plan`、根拠・数値・原案との差を直したら `sources`、判断や行動を変える誤読を直したときや削除後の判断に疑いがあれば `reader`、特定の立場での理解なら同じ属性で `audience`。`trim` は修正版に残る重複や図の説明を点検する。影響が重なるときだけ複数役を指定する。前回の回答や期待する答えは渡さず、画像審査には修正版の全頁を渡す。
+- **Close after the parent checks.** Rewordings, spacing and preference differences that do not change judgments, and items correctly conveyed as undecided. Optional improvements may be skipped. If you edit, do not skip lint, re-rendering, rereading changed images or re-exporting the viewing version.
+- **Targeted recheck.** Use `plan` if questions or order changed, `sources` if evidence, figures or differences from the original draft were fixed, `reader` when fixing misreadings that change judgments or actions or when judgments after a deletion are in doubt, and `audience` with the same attributes for understanding from a specific role. `trim` checks for duplication and diagram explanations remaining in the revised version. Specify multiple roles only when impacts overlap. Do not pass previous responses or expected answers, and pass all revised slides for image review.
 
-修正版も deck.json と照合して全頁を順に指定する。
+Also check the revised version against deck.json and specify all slides in order.
 
 ```bash
 images=(revised/p1.webp revised/p2.webp revised/p3.webp)
@@ -61,22 +61,22 @@ python3 "$P/review.py" deck --recheck reader --parent-model "$MODEL" --out agent
 python3 "$P/review.py" deck --recheck reader sources --distribution 顧客向け --parent-model "$MODEL" --out agents/deck-2b --inputs "${images[@]}" --sources source/article.md source/figure.png
 ```
 
-例は別々のケース。再審査は原則各段階で一巡。親が同じ問いへの新旧の答えを比較し、必須の確認が済み、判断に響く誤読・誤り・漏えい・読めない箇所がなければ終了する。新たな任意指摘だけで次の巡に入らない。件数の減少や再指摘がないことだけでは閉じない。
+The examples are separate cases. Rechecks normally run one round per stage. The parent compares old and new answers to the same questions, and finishes when the required checks are done and no misreadings, errors, leaks or unreadable parts that affect judgment remain. Do not start another round for new optional findings alone. Do not close solely because findings decreased or none were repeated.
 
-重大な問題が残れば同じ入力で繰り返さず、構成や原典に戻る。追加の審査は、残った問題の ID・原因・前回と異なる修正・合否の見方を記録できる場合だけ。情報不足なら断定を外すか、判断に不可欠な点を依頼者に確認する。回数を理由に未解消を成功扱いしない。
+If serious problems remain, do not repeat with the same inputs. Return to the outline or the originals. Run additional reviews only if you can record each remaining problem's ID, cause, a fix different from the previous one, and how pass/fail will be judged. If information is insufficient, remove the assertion or confirm points essential to the judgment with the requester. Do not treat unresolved issues as success because of the number of rounds.
 
-## 記事解説だけの出力検査
+## Output check for article-explanation decks only
 
-元記事の URL がある場合、初稿の描画前と修正後の HTML 書き出し前に次を実行する。URL は実際の原文に置換し、投稿経由なら別名 URL も空白区切りで渡す。
+If the original article has a URL, run the following before rendering the first draft and before exporting HTML after revisions. Replace the URL with the actual original, and if it came via a post, also pass alias URLs separated by spaces.
 
 ```sh
 python3 "$P/article.py" deck/deck.json "$ORIGINAL_URL"
 ```
 
-失敗したら出典行の重複を解消して再検査する。単にリンクを足して残さない。数字の根拠は計画に記録し、出典行がないという警告だけのために繰り返さない。個別の留保は本文の該当箇所へ移す。この検査は文字列だけを見るため、リンク先、リンクの見え方、別表記の重複は画像と原典でも確認する。
+If it fails, resolve duplicate source lines and recheck. Do not simply add links and leave the duplicates. Record the basis for figures in the plan, and do not repeat runs just for a warning that a source line is missing. Move individual caveats to the relevant part of the body. This check looks only at strings, so also check link targets, link appearance and duplicates in different notation against the images and originals.
 
-## 顧客向けの点検
+## Customer-facing check
 
-顧客配布用の Kumu 資料は初稿と修正後に `python3 -X utf8 "$P/customer.py" deck.json` を実行する。P はこのファイルのあるディレクトリ。候補があれば頁ごとに原典と照合し、自社の調査状況や推測が残る間は配布しない。「原因不明エラー」など正式名称は根拠を確認して残し、判断を内部記録に残す。機械的に置換しない。
+For Kumu decks for customer distribution, run `python3 -X utf8 "$P/customer.py" deck.json` on the first draft and after revisions. P is the directory containing this file. If there are candidates, check each slide against the originals, and do not distribute while your company's investigation status or speculation remains. Keep official names such as 「原因不明エラー」 after verifying their basis, and record the decision in internal records. Do not replace mechanically.
 
-検出の有無や形式を問わず、閲覧版の見出し・本文・表・図中の文字・脚注と配布ノートを通読する。画像内や別の言い回しも含め、[配布範囲](../../principle-separate-audiences/SKILL.md)に従って直す。
+Regardless of whether anything is detected and regardless of format, read through the headings, body, tables, text in figures and footnotes of the viewing version, along with the distribution notes. Fix them according to the [distribution scope](../../principle-separate-audiences/SKILL.md), including text in images and alternative wordings.

@@ -1,16 +1,16 @@
-# 同じ条件で比較する
+# Compare under the same conditions
 
-**目的**　選択肢の違いや検証結果を理解する。
+**Goal** Understand the differences between options or verification results.
 
-1. 調査の問いと答えの適用範囲を書く。初見の読者には何をどう採点したかを一例で示す。
-2. 同じ単位で比べ、問いに答える列だけを表に残す。表から読める計算過程は作業記録へ。
-3. 調整後の設定と既定値を区別する。調整と採点が同一標本なら未知データでの性能は未確認。楽観的になり得ても数学的な上限とは呼ばない。
-4. 結論を最も左右する限界と、それを解消する検証を対にする。再評価は両方式を同じ新規標本で行う。採否は求められた場合に最後に短く述べる。
+1. Write down the research question and the scope its answer applies to. For first-time readers, show with one example what was scored and how.
+2. Compare in the same units, and keep only the columns that answer the question in the table. Move calculation steps that can be read off the table to the working notes.
+3. Distinguish tuned settings from defaults. If tuning and scoring used the same sample, performance on unseen data is unverified. Even if the result may be optimistic, do not call it a mathematical upper bound.
+4. Pair the limitation that most affects the conclusion with the verification that would resolve it. Re-evaluate both methods on the same new sample. State an adoption decision briefly at the end, only if asked.
 
-**完了条件**　読者が表から差を再計算でき、比較できない軸も分かる。短報は要旨・表・限界と次の検証を一画面程度に収める。
+**Done when** Readers can recompute the differences from the table and can also see which axes cannot be compared. For short reports, fit the summary, table, limitations, and next verification on roughly one screen.
 
-## モデル評価と技術選定
+## Model evaluation and technology selection
 
-モデルの出力分布・較正・再現性、値を判定に変える式やしきい値、システム全体の成績を分け、この順で示す。初見向けには処理図と記号の説明を先に置く。時間・費用・トークンも作業記録で確認し、未測定と記録なしを分ける。運用向けの設定同士を主にし、既定値は参考として残す。しきい値を変えたら最終判定まで再測定し、同じケースを使った調整の限界を添える。
+Separate the model's output distribution, calibration, and reproducibility, the formulas and thresholds that turn values into verdicts, and the overall system results, and present them in that order. For first-time readers, put the processing diagram and the explanation of symbols first. Also check time, cost, and tokens in the working notes, and distinguish unmeasured from unrecorded. Center the comparison on production-oriented settings, and keep defaults as a reference. When you change a threshold, re-measure through to the final verdict, and note the limits of tuning on the same cases.
 
-方式選定では最初に利用場面と選択条件を示す。方式ごとに同じデータがどこを通り、何が保存され、どこで制限を受けるかを同じ配置で描く。使い分けを聞かれたら、利用者が自分の条件から選べる分岐例を付ける。
+For method selection, first show the use cases and selection criteria. For each method, draw in the same layout where the same data passes through, what is stored, and where limits apply. If asked how to choose between them, add a branching example that lets users choose based on their own conditions.

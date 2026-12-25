@@ -13,7 +13,7 @@ def model_id(value):
 
 def pi_command(model, level, system):
     return ['pi', '-nt', '-ne', '-nc', '-ns', '-np', '--no-mcp', '--no-session',
-            '--system-prompt', system, '--append-system-prompt', '指定した役割と入力だけを使用する。',
+            '--system-prompt', system, '--append-system-prompt', 'Use only the assigned role and supplied inputs.',
             '--model', model, '--thinking', level, '-p']
 
 

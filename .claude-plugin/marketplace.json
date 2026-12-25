@@ -1,11 +1,11 @@
 {
   "name": "mstack",
-  "description": "日本語の提案、解説、比較報告、計画を作るスキル集。",
+  "description": "Skills for writing Japanese proposals, explanations, comparison reports and plans, checking evidence and verifying the result.",
   "owner": { "name": "Kazuki Matsuda" },
   "plugins": [
     {
       "name": "mstack",
-      "description": "日本語の提案、解説、比較報告、計画を作るスキル集。",
+      "description": "Skills for writing Japanese proposals, explanations, comparison reports and plans, checking evidence and verifying the result.",
       "source": "./"
     }
   ]

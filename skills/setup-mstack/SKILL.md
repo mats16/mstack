@@ -1,12 +1,12 @@
 ---
 name: setup-mstack
-description: Pi で mstack の初期設定、モデル選択、役割ごとの変更、推論予算の調整、設定の確認や解除をするときに使う。
+description: "Use when performing initial setup of mstack in Pi, selecting models, changing per-role settings, adjusting the reasoning budget, or checking or removing settings."
 ---
-# mstack のセットアップ
+# mstack setup
 
-1. [モデル選択ガイド](../mats-mode/models.md) を開く。`pi --version`、`python3 --version`、`kumu --version` と `pi -ne --no-mcp -nc -ns --list-models` を確認する。不足するツールと影響する工程を伝え、勝手にインストールしない。候補を取得できなければ一覧の提示を頼み、未確認の ID を保存しない。認証情報は読まない。
-2. ガイド記載の設定ファイルがあれば読み、現在の予算と各役の指定を起点にする。壊れた設定や未知の項目は上書きせず相談する。確認だけなら現状と不足を返して終了。
-3. 未指定なら節約・標準・精査から予算を尋ねる。親、構成、出典、初見、想定聴講者、推敲の順に、現在値、提案する ID または親と同じ、推論レベル、選定理由を示す。指定のない役は維持し、一覧にないものや必要な能力がないものは再選択を求める。入力先が変わる役を明示する。
-   競作を使う場合は `arena`（2件以上の ID の配列。順序と重複を保持）と `judge`（単一 ID）も別々に確認する。候補ごとに入力先が増えることと追加呼び出し数を示す。指定がなければ既存の設定を維持する。
-4. 保存先と差分を示し、保存の合意を待つ。選択と保存が明示済みなら聞き直さない。提案だけなら書かない。合意後、選択した ID と能力を一覧で再確認し、設定ファイルだけを更新する。解除は対象キーを除き、全解除なら `{}`。内容が同じなら書き直さない。Pi 本体の設定や案件ファイルには触れない。
-5. 再読して合意内容と照合し、保存先、次回の Pi 起動コマンド、レビューに適用される設定、未検証の範囲を返す。設定だけでは資料作成も委任も始めない。
+1. Open the [model selection guide](../mats-mode/models.md). Check `pi --version`, `python3 --version`, `kumu --version`, and `pi -ne --no-mcp -nc -ns --list-models`. Report missing tools and the affected steps, and do not install anything on your own. If candidates cannot be retrieved, ask the user to provide the list, and do not save unverified IDs. Do not read credentials.
+2. If the settings file listed in the guide exists, read it and start from the current budget and each role's assignment. Do not overwrite broken settings or unknown entries. Consult the user instead. If the user only wants a check, return the current state and gaps and stop.
+3. If no budget is specified, ask the user to choose 節約 (economy), 標準 (standard), or 精査 (thorough). For the parent, outline, source reviewer, first-time reader, audience, and editing reviewer, in that order, show the current value, the proposed ID or same as parent, the reasoning level, and the rationale. Keep roles that are not specified, and ask for a new choice for anything not in the list or lacking required capabilities. Clearly indicate roles whose input destination changes.
+   When using competitive generation, also confirm `arena` (an array of 2 or more IDs, preserving order and duplicates) and `judge` (a single ID) separately. Show that each candidate adds an input destination, and show the number of additional calls. If nothing is specified, keep the existing settings.
+4. Show the save location and diff, and wait for agreement to save. If the selection and saving are already explicit, do not ask again. If only proposing, do not write. After agreement, recheck the selected IDs and capabilities against the list, and update only the settings file. To remove settings, delete the target keys, or use `{}` to remove all. Do not rewrite if the contents are unchanged. Do not touch Pi's own settings or project files.
+5. Re-read the file and check it against what was agreed, then return the save location, the Pi launch command for next time, the settings that apply to reviews, and the unverified scope. Setup alone does not start material creation or delegation.
