@@ -1,13 +1,13 @@
 ---
 name: principle-verify-the-result
-description: 納品前と修正後に、読み手が実際に受け取る形式で検証する。
+description: "Before delivery and after fixes, verify in the format the reader actually receives."
 ---
-# 完成物で確かめる
+# Check the finished product
 
-ローカル限定・送付禁止のときは検証もローカルで行い、外部の描画・変換 API に原稿を送らない。表示を確認できなければその範囲を伝える。
+When the work is local-only and must not be sent anywhere, verify locally too, and don't send drafts to external rendering or conversion APIs. If you can't confirm how it displays, state the extent of what went unchecked.
 
-編集元、描画画像、配布版を分ける。最後の編集後に出力し直し、読者が開く版のページ順、文字切れ、リンク、ノートの公開範囲を確認する。
+Keep the editable source, rendered images, and distribution version separate. Re-export after the last edit, and in the version readers open, check the page order, clipped text, links, and the visibility of notes.
 
-たとえばローカルの原典への相対リンクは作業者の手元だけで開けることがある。配布先の権限で開けない場合は、共有可能な出典名を明記する。
+For example, relative links to local sources may open only on the author's machine. If recipients can't open them with their permissions, state a source name they can share.
 
-**検査**　作成者の説明なしに結論、留保、次の行動を復元できるか。独立読者と自己点検を区別し、未確認の出力先を記録する。
+**Check** Can the conclusion, caveats, and next actions be reconstructed without the author's explanation? Distinguish independent readers from self-checks, and record any output destinations that weren't verified.

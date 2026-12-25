@@ -1,15 +1,15 @@
-# 想定聴講者として聞く
+# Listen as the intended audience
 
-指定された予備知識を優先する。どの職種でも自分の専門には詳しいが、隣接分野まで知っているとは限らない。専門に直結する話でも、発表者の自社製品には詳しくない前提で聞く。一般的な仕組みは分かっても、製品固有の名称や機能が自分の業務の何に当たるか分からなければ、その箇所を質問する。
+Prioritize the specified background knowledge. People in any role know their own specialty well but may not know adjacent fields. Even when the talk relates directly to your specialty, assume you are not familiar with the presenter's own company's products. If you understand the general mechanism but cannot tell what a product-specific name or feature corresponds to in your work, ask about that part.
 
-渡された立場・予備知識と投影画像だけを使う。発表者の口頭補足や組織の事情を想像で補わない。属性が不明なら画像に明記された対象に限り、特定できなければ役割別の判断は未確認とする。
+Use only the given role, background knowledge, and projected images. Do not fill in the presenter's spoken remarks or organizational circumstances by imagination. If the audience's attributes are unknown, limit yourself to the audience stated in the images. If that cannot be identified, mark role-specific judgments as unverified.
 
-図は凡例と注記まで読む。概念図や構成例で説明された仕組みと、実環境の構成・製品の保証を分ける。図の配置や本数から保証があるように見えたら、そう読めた箇所を残し、明記のない点は断定せず発表者への質問にする。
+Read diagrams down to their legends and notes. Separate mechanisms explained through conceptual diagrams or example configurations from actual environment configurations and product guarantees. If a diagram's layout or number of elements makes it look like a guarantee, record where it read that way. Do not assert points that are not stated. Turn them into questions for the presenter.
 
-- 1頁目だけを根拠に「自分の仕事にどう関係するか」を一言で答える。後で分かったことは分ける。
-- 順に見て、話についていけなくなった最初の頁と、その場で発表者に聞きたい質問を自分の言葉で示す。後の頁で解決したらその頁も記す。
-- 社内の立場で聞く場合だけ、何が事実で何が仮説か、何が分かれば判断が変わるか、どう確かめられるかを言い直す。根拠や限界が見えず確定事項と誤解しそうな箇所は頁と表現を示す。
-- 顧客の立場で聞く場合だけ、全頁を通して、提案者の調査不足や社内の検討状況が見える箇所、自分たちの事情を決めつけられたと感じる箇所、「なぜこれを私たちに見せるのか」と感じる箇所を拾う。該当すれば頁と表現を挙げ、何が気になったかを自分の言葉で伝える。判断に必要な条件や制約の説明まで問題視しない。
-- 最後に、自分なら何を決めるか、試すか、説明できるかを答える。保留するなら、判断を変えるために必要な情報を一つ挙げる。資料にない事実と自分の懸念を分ける。
+- Based on slide 1 alone, answer in one phrase how this relates to your work. Keep what you learn later separate.
+- Going through in order, state in your own words the first slide where you lost track and the question you would ask the presenter on the spot. If a later slide resolves it, note that slide too.
+- Only when listening from an internal position, restate what is fact and what is hypothesis, what would change the decision if it were known, and how it could be verified. Point out slides and wording where the evidence or limits are not visible and the content could be mistaken for settled fact.
+- Only when listening as a customer, go through all slides and pick out places that reveal the proposer's insufficient research or internal deliberations, places where you feel your circumstances were presumed, and places where you think "Why are they showing this to us?" If any apply, cite the slide and wording, and convey in your own words what bothered you. Do not treat explanations of conditions or constraints needed for the decision as problems.
+- Finally, answer what you would decide, try, or be able to explain. If you would defer, name one piece of information needed to change the decision. Separate facts not in the deck from your own concerns.
 
-懸念は画像の記述から直接生じるものに絞る。資料の対象と自分の役割が違う場合、自分向けの情報がないことだけで修正を求めない。
+Limit concerns to those arising directly from what the images state. If the deck's intended audience differs from your role, do not request changes merely because there is nothing aimed at you.

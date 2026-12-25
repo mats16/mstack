@@ -1,14 +1,14 @@
 ---
 name: mats-prototype
-description: 長い資料の代表ページや、表と図のどちらで読み手が判断しやすいかを実際の描画で確かめる。
+description: "Use actual renders to test representative slides of a long deck and whether a table or a diagram makes it easier for readers to decide."
 ---
-# 全体に広げる前に試す
+# Test before rolling out to the whole deck
 
-- 11枚以上の新規デッキでは、結論、込み入った図、最も密な比較など失敗の種類が異なる3枚を選ぶ。既存の枠がある修正では変える型だけを試す。
-- 構成案で選んだ素材があれば、図や画面を移した頁を試作に含める。原図から消えた条件は近くに戻し、アイコンや画像が空枠になっていないか確かめる。
-- 表現に迷う場合は、同じ根拠・同じ問いで候補を作る。たとえば「基準を超えたか」なら基準線付きの棒と判定列付きの表を同じ大きさで描く。答え自体が違うなら先に根拠へ戻る。
-- 列挙が集中する章は、その区間を試作対象に含める。前後の頁と並べ、元の比較・例外を保ったまま、具体例から次の操作を指せる案を採る。仕上げでも全頁を縮小して章ごとに並べ、同じ問題が戻った区間は再試作する。
-- 参考資料がある場合は、同じ問いに答える数頁を抜き出して同じ幅で見比べる。図と文章を行き来する回数、細い列で単語が分断される箇所、同じ位置の説明欄が続く区間、図の大きさと余白の偏りを確認する。見劣りする箇所は、文字を小さくする前に重複を取り除き、例を中心に組み直す。
-- 未作成の参照先がある場合は、試作用の写しだけで内部リンクを表示文字に戻す（例 `[6](#p06)` を `6` にする）。本編にはリンクを残し、全頁がそろったら飛び先を検査する。試作の出力先を毎回分け、終了コードと今回描画された画像を照合する。失敗時に残った古い画像は使わない。
-- [制作](../mats-design/SKILL.md) のコマンドで試作を別々に描画する。見出しを読んだ直後に比較対象、単位、例外を指せるかを画像で調べる。上限一致と超過を区別できない案を落とす。余白の好みで決めない。
-- 選んだ実物、退けた理由、残りに適用する見出し・単位・強調・図の向きを作業記録に残す。代表ページはそのまま本編に使い、他のページには枠だけを移す。選んだ全画像を開くまで、その型を他頁に広げない。別の型の制作や原典照合は並行できる。全頁制作後に初めて見た頁は事後確認と記録する。
+- For new decks of 11 or more slides, pick 3 slides with different failure types, such as the conclusion, a complex diagram, and the densest comparison. For revisions within an existing template, test only the patterns that change.
+- If the outline selected source material, include slides that carry over figures or screens in the prototype. Restore any conditions lost from the original figure close to it, and check that icons and images are not empty frames.
+- If you are unsure how to present something, build candidates from the same evidence for the same question. For example, for "Did it exceed the threshold?", draw a bar chart with a threshold line and a table with a verdict column at the same size. If the answers themselves differ, go back to the evidence first.
+- Include chapters dense with lists in the prototype. Place them next to the surrounding slides, and adopt the version that keeps the original comparisons and exceptions while letting concrete examples point to the next action. In finishing as well, shrink all slides and line them up by chapter, and re-prototype any section where the same problem returns.
+- If there are reference materials, extract a few slides that answer the same question and compare them at the same width. Check how often the reader must go back and forth between diagram and text, where words break in narrow columns, stretches where explanation boxes repeat in the same position, and imbalances in figure size and whitespace. For weak spots, remove duplication and rebuild around examples before making the text smaller.
+- If some link targets are not built yet, revert internal links to display text only in the prototype copy (e.g., change `[6](#p06)` to `6`). Keep the links in the main deck, and check their targets once all slides exist. Use a separate output directory for each prototype run, and match the exit code against the images rendered in that run. Do not use stale images left over from a failed run.
+- Render each prototype separately with the commands in [Production](../mats-design/SKILL.md). Check in the images whether, right after reading the heading, the reader can point to the comparison target, the unit, and the exceptions. Drop any version that cannot distinguish reaching a limit from exceeding it. Do not decide based on whitespace preferences.
+- Record in the working notes the chosen artifacts, the reasons for rejecting the others, and the headings, units, emphasis, and diagram orientation to apply to the rest. Use the representative slides as-is in the main deck, and carry over only the frame to other slides. Do not roll out a pattern to other slides until you have opened every chosen image. Production of other patterns and source checking can proceed in parallel. Record any slide first viewed after all slides were produced as a post-hoc check.

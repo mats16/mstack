@@ -17,11 +17,11 @@ for number, name in enumerate(pages, 1):
         for key in ('speakerNotes', 'authorNotes', 'factIds'):
             page.pop(key, None)
         if not any(url in json.dumps(page, ensure_ascii=False) for url in args.url):
-            issues.append('p1 表紙に原文へのリンクを置く')
+            issues.append('p1 Link to the original on the cover')
     else:
         citation = str(page.get('citation', ''))
         if '前掲記事' in citation or any(url in citation for url in args.url):
-            issues.append(f'p{number} 元記事の出典行を作業記録へ移す。留保・別出典は残す')
+            issues.append(f'p{number} Move the original article citation to the work log. Keep caveats and other sources.')
 if issues:
     raise SystemExit('\n'.join(issues))
 print('article links OK')

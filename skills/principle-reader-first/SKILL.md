@@ -1,11 +1,11 @@
 ---
 name: principle-reader-first
-description: 新規作成・読者変更時に、読後の判断や操作を決める。
+description: "When creating new material or changing the audience, determine the decisions or actions that follow reading."
 ---
-# 読み手の問いから始める
+# Start from the reader's question
 
-依頼の名詞を「誰が、何を根拠に、何をするか」に書き直す。複数の読者で答えが異なるなら、主な読者を決め、他の読者が必要な詳細は付録へ移す。
+Rewrite the nouns in the request as "who does what, based on what." If the answer differs across readers, choose the primary reader and move the details other readers need to an appendix.
 
-例として「検索機能の紹介」なら、責任者には導入を見送る条件、利用者には見つからないときの次の操作を見せる。
+For example, for 「検索機能の紹介」, show the person responsible the conditions for not adopting it, and show users the next action when they cannot find something.
 
-**検査**　製品名を隠しても、最初の実質ページから自分の仕事にどう関係するかを言えるか。言えなければ、機能一覧の前に利用場面と問いを置く。
+**Check** With the product name hidden, can the reader tell from the first substantive page how it relates to their work? If not, place usage scenarios and questions before the feature list.

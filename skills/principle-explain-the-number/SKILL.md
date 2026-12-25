@@ -1,11 +1,11 @@
 ---
 name: principle-explain-the-number
-description: 率・差・順位・合否を示すとき、分母と境界を検算する。
+description: "When presenting rates, differences, rankings or pass/fail results, verify the denominator and boundaries."
 ---
-# 数字の意味を確かめる
+# Verify what the numbers mean
 
-比較対象ごとに元の値、母数、期間、単位、集計方法を並べる。違いを揃えられなければ順位付けを避ける。実測、計算、仮定を分ける。
+For each comparison target, list the original value, population, period, unit and aggregation method. If differences cannot be aligned, avoid ranking. Separate measurements, calculations and assumptions.
 
-例として上限が3%以下なら、200件中5件・6件・7件を代入する。6件は上限一致で合格、7件で超過。2%から3%への増加は1ポイント。中央値の差を件数倍して総削減時間にしない。
+For example, if the limit is 3% or below, plug in 5, 6 and 7 out of 200. 6 equals the limit and passes, and 7 exceeds it. An increase from 2% to 3% is 1 percentage point. Do not multiply a difference in medians by the count to get total time saved.
 
-**検査**　数値を表から取り出しても比較相手を特定できるか。同点を逆転に含めず、未測定の値をゼロとしない。
+**Check** Can the comparison counterpart still be identified when the number is taken out of the table? Do not count ties as reversals, and do not treat unmeasured values as zero.

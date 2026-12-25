@@ -1,11 +1,11 @@
 ---
 name: principle-bound-claims
-description: 提案や調査で観測と推論が混ざるとき、主張の強さを決める。
+description: "When observation and inference mix in proposals or research, determine how strongly to state claims."
 ---
-# 根拠の範囲で言い切る
+# Assert only as far as the evidence goes
 
-結論を否定し得る条件を一つ挙げ、その条件が原典で検証されているか探す。対象、時点、環境が違えば見出しに範囲を戻す。共有できない根拠しかない主張は社外版から外す。
+Name one condition that could refute the conclusion, and look for whether the source verifies it. If the subject, time, or environment differs, restore the scope in the heading. Remove from the external version any claim supported only by evidence that cannot be shared.
 
-「全店舗で短縮できる」という主張を一店舗の試行で支えるなら、「東店で受付時間が短縮。他店舗は未検証」までにとどめる。
+If a trial at one store supports the claim 「全店舗で短縮できる」, limit it to 「東店で受付時間が短縮。他店舗は未検証」.
 
-**検査**　脚注を隠して見出しを読む。脚注で初めて真になる文は、必要な限定を本文に移す。
+**Check** Hide the footnotes and read the headings. For any sentence that becomes true only with its footnote, move the necessary qualification into the body.

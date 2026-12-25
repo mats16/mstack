@@ -1,31 +1,31 @@
-# Pi のモデル選択
+# Model selection in Pi
 
-まずは親だけを選び、他の役は親と同じモデルで始める。別の読み方を試したいときは初見役だけ変える。モデルを変えなくても、初見役には原典や会話を渡さない。設定は委任や外部への入力許可を兼ねない。
+Start by choosing only the parent, and run the other roles on the same model as the parent. To try a different reading, change only the first-time reader. Even without changing the model, don't give the first-time reader the source material or the conversation. Settings don't double as permission to delegate or to send input externally.
 
-| 役（設定キー） | 選ぶ基準 | 節約 `small` | 標準 `medium` | 精査 `large` |
+| Role (config key) | Selection criteria | Economy `small` | Standard `medium` | Thorough `large` |
 |---|---|---|---|---|
-| 親 `parent` | 日本語の構成、ツール操作、描画の確認。既存の試行例は Opus 5.5 | low | medium | high |
-| 構成 `plan` | 依頼と構成案の抜けを照合。テキストのみで可 | low | low | medium |
-| 出典 `sources` | 原文・原図と数値や留保を照合。両段階で使用 | low | low | medium |
-| 初見 `reader` | 全頁画像から結論と誤読を復元。親と別の候補で比較してもよい | low | medium | high |
-| 想定聴講者 `audience` | 立場・予備知識と画像だけで判断を再現する | low | medium | high |
-| 推敲 `trim` | 配布版から削れる説明を検討する | low | low | medium |
-| 競作 `arena` | 同じ課題を解く順序付きのモデル一覧（2件以上、重複可）。比較条件をそろえる | low | medium | high |
-| 競作審査 `judge` | 全案の匿名画像と採点表から選ぶ。可能なら制作と別系列。初見役とは別の文脈 | low | medium | high |
+| Parent `parent` | Japanese structure, tool use, render checks. The existing trial example is Opus 5.5 | low | medium | high |
+| Outline `plan` | Check the request and the outline against each other for gaps. Text-only is fine | low | low | medium |
+| Source reviewer `sources` | Check figures and caveats against the original text and diagrams. Used in both stages | low | low | medium |
+| First-time reader `reader` | Reconstruct the conclusion and misreadings from all page images. May be compared against a candidate other than the parent | low | medium | high |
+| Audience `audience` | Reproduce the decision from only the role, background knowledge, and images | low | medium | high |
+| Editing reviewer `trim` | Look for explanations that can be cut from the distribution version | low | low | medium |
+| Arena `arena` | Ordered list of models that solve the same task (2 or more, duplicates allowed). Keep comparison conditions equal | low | medium | high |
+| Arena judge `judge` | Choose from anonymized images of all entries and the scoring sheet. Ideally from a different model family than production. Uses a separate context from the first-time reader | low | medium | high |
 
-短い修正は節約、通常の制作は標準、複数の根拠を突き合わせる判断資料は精査が目安。予算は推論量の目安で、金額の上限でもレビュー数の変更でもない。実作業の担当は原則として親と同じモデル・思考レベルを使う。これとは別に独立レビューは初回6呼び出し、再審査は `--recheck` で選んだ役の分だけ追加。
+As a guideline, use economy for short fixes, standard for normal production, and thorough for decision materials that cross-check multiple sources of evidence. The budget is a guideline for reasoning effort, not a cost cap or a change in the number of reviews. Workers doing the actual work generally use the same model and thinking level as the parent. Separately, independent review makes 6 calls the first time, and a recheck adds calls only for the roles selected with `--recheck`.
 
-例えば、経営会議向けの提案では親と出典を Opus 5.5 にそろえ、初見だけ Sonnet 5.5 に替えて、画像から承認範囲と中止条件を復元できるか試す。文章の癖まで変えて比べたい場合は初見に GPT-6.1 Sol など別系列を選ぶ。どちらも候補例で、性能の順位ではない。同じ画像で誤読の発見数、誤指摘、所要時間を比べてから常用する。
+For example, for a proposal to the executive committee, set the parent and source reviewer to Opus 5.5 and switch only the first-time reader to Sonnet 5.5 to test whether the approval scope and stop conditions can be reconstructed from the images. To compare differences even in writing habits, choose a model from another family, such as GPT-6.1 Sol, for the first-time reader. Both are candidate examples, not a performance ranking. Compare the number of misreadings found, false flags, and time taken on the same images before adopting one for regular use.
 
-`pi -ne --no-mcp -nc -ns --list-models` の provider と model を `/` で結ぶ。推論設定には thinking が yes、構成以外は images も yes の候補を選ぶ。原典と全頁が収まる context も確認する。一覧は実際の呼び出し成功や各レベルの対応を保証しない。
+Join the provider and model from `pi -ne --no-mcp -nc -ns --list-models` with `/`. For reasoning settings, choose candidates with thinking set to yes, and for every role except outline, images set to yes as well. Also confirm that the context fits the source material and all pages. The list doesn't guarantee that calls will actually succeed or that each level is supported.
 
-## 保存と適用
+## Saving and applying
 
-`review.py --model` に短縮名や部分一致の名前を渡していた場合は、`pi --list-models` に表示される `provider/model` 形式の完全な ID に置き換える。候補が複数でも自動選択しない。
+If you passed a short name or a partially matching name to `review.py --model`, replace it with the full ID in `provider/model` format shown by `pi --list-models`. Even if there are multiple candidates, none is selected automatically.
 
-Arena のスキーマ修復はローカルで解決できない場合のみ、候補と同じモデル・推論レベルで初稿と修正版に各最大1回追加する。`--no-self-review` ならモデル修復も省く。失敗枠の再実行はその枠だけに通常の生成・修正費用がかかる。
+Only when it can't be resolved locally, Arena's schema repair adds at most one call each for the first draft and the revision, using the same model and reasoning level as the candidate. With `--no-self-review`, model repair is skipped too. Rerunning a failed slot incurs the normal generation and revision costs for that slot only.
 
-`/skill:setup-mstack` でユーザーごとに `~/.config/mstack/models.json` へ保存する。`XDG_CONFIG_HOME` が設定されていればその下の `mstack/models.json`。全項目省略可。`/skill:setup-mstack 初見役を親と同じに戻して` で `reader` だけを解除できる。例はこの ID が一覧にある場合のみ。
+`/skill:setup-mstack` saves settings per user to `~/.config/mstack/models.json`. If `XDG_CONFIG_HOME` is set, the file is `mstack/models.json` under it. Every field is optional. `/skill:setup-mstack 初見役を親と同じに戻して` clears only `reader`. Use the example only if these IDs appear in the list.
 
 ```json
 {
@@ -37,8 +37,8 @@ Arena のスキーマ修復はローカルで解決できない場合のみ、�
 }
 ```
 
-親は起動時の選択が優先。保存値は次回起動の推奨で、実行中の Pi を切り替えない。上の例なら導入済みの案件で `pi --model isaac/system.ai.claude-opus-5-5 --thinking medium`。親の保存値がなければ現在のモデルを使う。単独スキルも現在の親で動く。
+For the parent, the selection at launch takes precedence. Saved values are recommendations for the next launch and don't switch a running Pi. With the example above, in a project where it's installed, launch with `pi --model isaac/system.ai.claude-opus-5-5 --thinking medium`. If no parent value is saved, the current model is used. Standalone skills also run on the current parent.
 
-[Arena](pipelines/arena.md) は明示された競作だけで起動。今回の `--models` が保存した `arena` 全体に優先し、どちらもなければ実行中の親で指定数（既定3）を独立生成。保存一覧と指定数が違えば勝手に切り詰めたり増やしたりせず、今回使う一覧を確認する。`judge` も今回の `--model`、保存値、実行中の親の順。通常の6呼び出しに各案の生成と同じモデル・推論レベルでの画像自己修正（計2回/案）、独立審査1回が加わる。`--no-self-review` では生成1回/案。追加案も同じ計算。設定だけでは通常のレビュー回数は変わらないが、モデルや推論量によって費用は変わる。
+[Arena](pipelines/arena.md) launches only for explicitly requested competitions. This run's `--models` overrides the entire saved `arena`, and if neither exists, the running parent generates the specified number of entries (default 3) independently. If the saved list and the specified number differ, don't truncate or extend the list on your own. Confirm the list to use for this run. `judge` likewise uses this run's `--model`, then the saved value, then the running parent. On top of the usual 6 calls, each entry gets image self-revision with the same model and reasoning level as its generation (2 calls per entry in total), plus one independent judging call. With `--no-self-review`, it's 1 generation call per entry. Additional entries are counted the same way. Settings alone don't change the normal number of reviews, but costs vary with the model and reasoning effort.
 
-[二段階レビュー](pipelines/slides.md) の `--parent-model` には実際の親 ID を渡す。役ごとの保存値がなければその ID、予算がなければ標準。今回だけ全レビューのモデルを指定する場合は代わりに `--model` を使う。設定の変更は次のレビュー起動から有効。ホストで直接分担する場合も同じ表を使い、指定できない場合は未実施と伝える。
+For the [two-stage review](pipelines/slides.md), pass the actual parent ID to `--parent-model`. If no per-role value is saved, that ID is used, and if no budget is saved, standard is used. To set the model for all reviews for this run only, use `--model` instead. Setting changes take effect from the next review launch. When splitting work directly on the host, use the same table, and if a model can't be specified, report that step as not performed.

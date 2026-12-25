@@ -1,5 +1,97 @@
 # 2026-12-23 検証記録
 
+## Fresh run with advisory lint warnings throughout (2026-12-25)
+
+Repeated the [same brief](brief.md) in an empty directory with the previous prompt and Kumu 0.11.3. Pi ran Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent, combined research and outline worker, producer and four revision workers. The ten independent reviews comprised two outline checks, four rendered draft checks and a four-role recheck. Plan, sources and trim used low effort. Reader and audience used medium. The parent checked the final wording and layout edits after re-review.
+
+The parent loaded the updated worker and delivery instructions before delegation. The production brief explicitly allowed warnings and no revision brief required a warning target or suppression. The five versions had 28, 24, 28, 24 and 24 warnings. The parent accepted a higher count after widening a narrow card improved reading. Re-review then removed the redundant question card. The final deck had zero lint errors and no suppressions. The single source is named on page 1. The remaining warnings include type sizes, estimated fit, flow alignment and source placement.
+
+The trial checker passed across all seven logs with no fixed sleeps or missing image reads. All four final images matched version 5 byte for byte. The four local HTML screenshots showed no clipping or overlap. Google Slides was outside scope. Elapsed time from Pi session start to the last log write was about 22m58s versus 25m01s previously. The initial production worker took 3m04s versus 7m24s. Layouts and revision work differed, so these observations do not isolate the effect of the guidance.
+
+## Fresh four-slide trial and lint guidance (2026-12-25)
+
+Ran the [fictional brief](brief.md) from scratch with Kumu 0.11.3 and Pi on Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent and six workers. Independent reviews used the same model with low effort for plan, sources and trim and medium for reader and audience. Two outline reviews, four draft reviews and four rechecks ran. Dashed arrows alone still implied a settled stop rule. The final diagram explicitly makes reuse of the same thresholds hypothetical. Sources confirmed the ambiguity was conveyed.
+
+The parent and producer started with the earlier lint guidance. Revision workers read the softer design guidance, but the parent still asked them to avoid new warnings. The final run reported no errors and 11 suppressed diagnostics, including intentional offsets in the branching diagram. The delegation guidance was subsequently clarified to avoid warning-count targets. This run does not measure time saved by that change.
+
+The checker now excludes backups under the trial log directory from output discovery and verifies a separately delegated final export. It passed across all seven logs with no fixed sleeps or missing image reads. All four final images matched the reviewed render byte for byte. Checked all four local HTML slides in Chrome screenshots. No Google Slides export.
+
+## Layout warnings after independent review (2026-12-25)
+
+Replayed the previous four-slide deck with Kumu 0.11.3. The first revision introduced two warnings and the second added one. Lint exited 0 and the text wrapped visibly within the cards, so the workers reported the warnings and stopped. The design instructions required fixing errors only.
+
+Pi (Claude Opus 5.5, `isaac/system.ai.claude-opus-5-5`, medium) read the updated design and handoff instructions and produced a clean four-page revision. Its redesigned stop diagram brought back the visual emphasis questioned in review. The final local edit retained the reviewed diagram and reduced only the right box height from 1.60 to 1.53 inches, aligning its bottom with the left tag at 3.13 inches. On slide 4, separating thresholds from the quoted stop rule and shortening the question about timing fixed both width warnings (12.43 and 6.61 inches for 5.17 inches available).
+
+Final lint returned zero diagnostics with unchanged suppressions and font sizes. Pages 1 and 2 rendered byte-identically. Visually checked pages 3 and 4 and verified the four-page HTML export. The minimal canvas edit guidance was added after the Pi run. No new independent review or Google export was run.
+
+## Delegated slide trial with independent review (2026-12-25)
+
+Ran the [four-slide brief](brief.md) with this checkout and Kumu 0.11.3. Pi used Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent, combined research and outline worker, producer and two revision workers. The same model ran nine independent reviews. Plan, sources and trim used low effort. Reader and audience used medium.
+
+Two roles reviewed the outline and four reviewed the rendered draft. Reader and sources rechecked the first revision. Sources checked the second revision after slide 4 separated the recorded stop rule from the unresolved question of when it applies. The parent retained the executive meeting as the decision maker based on the brief. The trial record alone does not establish approval authority.
+
+`tests/check.py` passed across all five logs, including delegated skill reads, with no fixed sleeps or missing image reads. The revision worker corrected an invalid coordinate on slide 3. All four final WebP files matched a fresh render byte for byte. Lint reported no errors, two possible text overflows and one column alignment warning. The rendered pages and headless Chrome screenshots of the local HTML viewer showed no clipping. Google Slides was outside this trial.
+
+## Rendering and reading images in separate turns (2026-12-25)
+
+The previous revision worker batched a conversion and a read twice. Both reads returned ENOENT before the corresponding conversion finished (3 ms vs 151 ms and 2 ms vs 64 ms). A render that removed PNGs also overlapped a second conversion in the same directory. On retry, the worker appended `sleep 1` after dwebp and still requested the read in the same turn. The image read finished in 28 ms while the shell took 1,082 ms. The delay did not order those calls. Replaying this log now flags both missing images and the fixed wait.
+
+Ran Pi with this checkout, Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium). A production worker converted the same fourth slide to PNG, checked the output and opened it in a later turn without a fixed wait. Separately, 20 foreground dwebp conversions to distinct paths produced byte-identical PNGs when read immediately on process exit.
+
+Repeated the [four-slide brief](brief.md) with the same Pi model and thinking level for the parent, combined research/outline worker and production worker, using Kumu 0.11.3. The producer read WebP files in separate turns after rendering the draft, revisions and final version. The parent reviewed the final images directly. No separate revision worker was needed. Independent review was excluded. The full trial checker passed with no fixed waits or missing image reads. All four rendered pages were legible. Lint reported six warnings about wrapping, line length and heading claims, with no errors. This trial checks tool ordering and local output only.
+
+## Checking delegated Pi reads (2026-12-25)
+
+The earlier delegated run now passes the author read check. Its parent initialized plan.md first. The combined worker read all three skill files before writing outline.md. The full trial still fails the existing deliver.md check because that playbook was absent from the recorded calls. The earlier direct four-slide run passed the entire checker.
+
+Ran a fresh Japanese four-slide trial with the modified checkout in Pi, Kumu 0.11.3, Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent, combined research/outline worker, production worker and revision worker. The parent performed a self-check. Independent review was excluded for this trial.
+
+- The checker matched the three foreground launches to their JSONL traces. The author read plan.md, then retrieved the full evidence, diagram and Japanese skill files before writing outline.md. All four runs finished normally. The skill read check passed.
+- Inspected all rendered pages. The revision removed an unsupported implication that meeting both limits automatically authorized the next stage. Slides 1–3 were byte-identical across renders. The viewer and deck checks passed, with four lint warnings and no lint errors.
+- The complete trial failed the fixed-wait check. The revision worker ran `sleep 1` after image conversion. The original log remains unchanged.
+- Offline fixtures cover combined and separate workers, failed or late reads, incomplete text, missing output, cross-role substitution, missing logs and mismatched directory or time. Separate research was tested with fixtures only.
+
+## Delegated four-slide trial (2026-12-25)
+
+Ran the [Japanese brief](brief.md) locally in Pi with Kumu 0.11.3 and this checkout. The parent, combined research/outline worker, production worker and two revision runs used Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, thinking medium). All five Pi logs ended normally.
+
+- The parent read mats-brief first and initialized plan.md before delegation. The outline worker returned full reads of mats-evidence, mats-diagram and mats-japanese before writing outline.md and recording its decisions in plan.md. This passes the intended author check but misses the literal deadline of the first plan.md operation. The parent-only trial checker does not cover this sequence. Verified the worker events separately.
+- Independent review used the same model, medium for reader and audience, low for outline, sources and editing. Two outline reviews and four image reviews completed. The reader and source reviewer rechecked the first revision. The last edit clarified the open scope, timing and owner of the stop decision on slide 4. Inspected that render and verified slides 1–3 were byte-identical to the reviewed revision.
+- Pi left the final HTML in preview-3. Re-exported the same deck to viewer for handoff. Verified four ordered titles and decision terms in the HTML. No internal checklist names were present. Lint reported six warnings about wrapping and font sizes and no errors. HTML export also warned about overlapping shapes on the number lines. No clipped text or obscured labels were visible in the four rendered images. Google Slides was outside the local brief.
+
+## Conditional skill checks (2026-12-25)
+
+Adapted pstack poteto-mode’s conditional reads, decision attribution and explicit skip reasons to the internal slide plan. Tested this checkout in Pi with Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, thinking medium), Kumu 0.11.3. Both runs used direct work without delegation.
+
+- Japanese [four-slide trial](brief.md). All three complete reads preceded plan.md. The plan linked evidence to the permitted calculations, diagrams to threshold bars and a branching decision, and Japanese wording to labels and the denominator. It explained why multi-channel search and slide reuse did not apply. It referenced decision steps 4 and 5 explicitly and covered the earlier steps without numbering each one. The trial passed tests/check.py. No checklist names appeared in the slide JSON or HTML. All four renders were legible. Lint returned four warnings and no errors.
+- English-only comparison outline for two slides using the same trial figures. The author read evidence and diagrams, recorded why Japanese editing and tuning comparisons did not apply, and stopped at plan.md without rendering.
+- A successful read does not guarantee correct application. Slide 3 stated a denominator for an interim decision that the source had left open. The original trial was preserved. A separate local copy marked the denominator as requiring confirmation and was re-rendered and checked.
+
+No delegated worker, independent reviewer or Google Slides run was part of this comparison.
+
+## Required reads before slide outlining (2026-12-25)
+
+The previous English run retrieved the production playbook including all three links. The parent did the work directly and did not retrieve the linked evidence, diagram or Japanese guidance before writing the plan. The source reviewer received the evidence skill later in a separate context. The original Japanese run also used only the first 60 lines of the evidence skill. These traces show a gap in following the instructions, but cannot identify a language effect. The entry point now assigns the reads to the people doing the work, including the parent when acting alone.
+
+Retested the modified checkout in Pi with Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, thinking medium) and Kumu 0.11.3. Both trials started with mats-brief. Before the first plan.md operation, each returned the complete contents of mats-evidence, mats-diagram and mats-japanese in separate successful reads matching this checkout.
+
+- Repeated the one-slide Japanese request with direct production and independent reviews. Both outline roles and all four rendered-slide roles returned results. The reader and source reviewer rechecked the revision. Inspected the final PNG and checked the HTML for decision terms. Lint reported 23 warnings (17 for Japanese and Latin spacing, three for font sizes, one each for an explicit open question, missing source URL and no cover) and no errors.
+- Ran the four-slide [brief](brief.md) without delegation. The initial line count of the files did not count as reading them. The trial passed `tests/check.py`. All four rendered slides were legible, including the 6/200 versus 7/200 boundary. Lint reported five warnings about spacing, emphasis and wrapping with no errors.
+- Replayed the previous English log against the new read check. It rejected all three missing reads. On copies of both new logs, the check also rejected each read individually when moved after planning, marked failed or truncated.
+
+The check measures what reached the author before planning. It cannot prove that every instruction was applied. Separate production workers and Google Slides delivery were outside these trials.
+
+## English skill instructions (2026-12-25)
+
+Ran Pi once with a snapshot of the original skills and once with this checkout's skills. Both used Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, thinking medium), Kumu 0.11.3 and the same [brief](brief.md) reduced to one slide. The parent produced the deck in batch mode with local HTML and PNG output. Independent reviewers used the same model with the standard budget (reader and audience medium, other roles low).
+
+- Both runs read mats-brief first, used the decision playbook, completed two outline reviews and four rendered-slide reviews, revised the slide and opened Reflect. Both rechecked the reader and sources. The English run also rechecked editing.
+- The original parent read the beginning of mats-evidence plus mats-diagram and mats-japanese before production. The English run did not show those direct reads before production. The source reviewer received mats-evidence in both runs.
+- Both Japanese slides show 5 minutes against a 6-minute ceiling and 6 errors in 200 (3%, exactly at the limit). Both distinguish the proposed December trial at the west warehouse, its owner and stop conditions from company-wide rollout requiring a separate cost review. The original led with the decision. The English run led with the result and gave the stop conditions a separate panel.
+- Inspected both PNGs for clipping and overlap and checked the final titles and decision terms in the single-slide HTML exports. Kumu lint reported no active diagnostics. Both decks suppressed missing cover and missing source link warnings for the one-slide brief and supplied text without a URL.
+
+One run per version cannot isolate the effect of translation from model variability. Production delegation, live Arena and Google Slides delivery were outside this trial.
+
 ## スライドの既定の納品先（2026-12-25）
 
 Pi に変更した checkout の skills を指定し、Claude Opus 5.5（`isaac/system.ai.claude-opus-5-5`、thinking medium）で架空の社内図書室の返却案内を1枚作成。形式は指定せず、保存先なし・リモート操作直前で停止とした。ローカルの PNG で入口の右に返却箱があることを確認し、HTML の生成も確認。lint は下部余白の警告あり。Pi は Google Slides を既定とし、保存先が必要なため未納品と報告した。ローカル限定時に HTML を納品する判断は回答のみ確認。独立レビュー、Google への書き込みと表示確認は未実施。

@@ -1,16 +1,16 @@
 ---
 name: mats-review
-description: 完成したスライド・文書を初見の読者、想定聴講者、根拠、表現と見た目の観点で点検する。レビュー単独なら編集しない。
+description: "Check finished slides and documents from the perspectives of a first-time reader, the intended audience, evidence, and wording and appearance. When reviewing alone, do not edit."
 ---
-# 見えたものから判定する
-聴講者の回答は事実ではなく、どう伝わったかの記録として扱う。親は承認前の案が決定事項に、実施月が期間に、構成例が実環境の事実や製品保証に変わっていないかを図の注記と原典に照らし、資料の曖昧さと回答側の推測を分ける。
+# Judge from what is visible
+Treat audience answers as a record of how the material came across, not as facts. The parent checks figure notes and original sources to see whether a proposal awaiting approval has turned into a decision, an implementation month into a period, or a sample configuration into a fact about the real environment or a product guarantee. The parent then separates ambiguity in the material from guesses by the respondent.
 
-1. 読者役は画像または本文だけから主張、判断条件、次の行動を言い直す。図は始点と終点をたどる。許可された独立レビューでは読者属性と成果物だけを渡し、意図・正解・内部メモは伏せる。スライドでは別の [想定聴講者](audience.md) に立場・予備知識と全頁画像だけを渡し、社内向けなら立場に「社内」と明記し、判断を左右する不確実性が伝わったか聞く。顧客向けなら立場に「顧客側」と明記し、質問と判断に加えて違和感を聞く。親が指摘箇所を原典と照合する。自己点検とは区別する。
-2. 依頼と原典に戻り、抜け、数字の誤り、条件の脱落、共有範囲を本文・注・ノートで照合する。見出しだけで過大な約束にならないか。
-3. 全頁画像で文字切れ、重なり、折返し、注記の読みやすさ、図と凡例の対応、ページ間の用語・位置の揺れを調べる。[日本語](../mats-japanese/SKILL.md) を開き、全文を別に通読する。見出しと図だけでも章の問いに答えられるか確認。
-4. 頁・観察・誤読の影響・修正案を記録。誤答、漏えい、読めない箇所は納品前に解消する。制作中なら原因を直し lint と再描画、変更画像の再読、閲覧版の再出力まで行う。必須の確認漏れと任意の改善を区別し、スライドは [再審査と終了](../mats-mode/pipelines/slides.md) に従う。Google 側の表示は別に確認した場合だけ報告する。
+1. The reader restates the claim, the decision conditions, and the next action from the images or text alone. For figures, trace the start and end points. In a permitted independent review, pass only the reader profile and the deliverable, and withhold intent, correct answers, and internal notes. For slides, give a separate [audience](audience.md) only the role, background knowledge, and images of every page. If the material is internal, state 「社内」 in the role and ask whether uncertainties that affect the decision came across. If it is customer-facing, state 「顧客側」 in the role and ask about questions, decisions, and anything that felt off. The parent checks flagged points against the original sources. Keep this distinct from self-review.
+2. Return to the request and original sources, and check the body, notes, and speaker notes for omissions, numerical errors, dropped conditions, and sharing scope. Check that headings alone do not overpromise.
+3. In images of every page, check for clipped text, overlaps, line wrapping, legibility of notes, correspondence between figures and legends, and inconsistent terms or positions across pages. Open [Japanese](../mats-japanese/SKILL.md) and read the full text separately. Confirm that headings and figures alone answer each chapter's question.
+4. Record the page, observation, impact of misreading, and proposed fix. Resolve wrong answers, leaks, and unreadable areas before delivery. During production, fix the cause, then run lint, re-render, re-read changed images, and re-export the viewing version. Distinguish missed required checks from optional improvements, and for slides follow [Re-review and completion](../mats-mode/pipelines/slides.md). Report Google-side display only if it was checked separately.
 
-数値の判定は境界の直前・一致・直後を代入し、要旨、比較表、結びの判定がすべて一致するか調べる。別の拠点・期間でも観測値が続くと言い切っていないかを確認。試験の実施月から実施期間を推測しない。未測定ならゼロかどうかも不明。出典リンクは最終閲覧ファイルの場所から開けるかを確認し、配布物に含めないローカル原典はリンクにせず資料名で示す。
-表は各行だけを読んでも方式・基準・期間が分かるか確認。順位の逆転と同点を分け、将来の一方の値だけを過去の他方と比較しない。未記載と未測定を区別する。中止の基準と判定時点を分け、記録で決まらない運用は確認事項に残す。
+For numerical judgments, substitute values just below, at, and just above the boundary, and check that the summary, comparison table, and conclusion all agree. Check that the material does not assert that observed values will hold at other sites or in other periods. Do not infer a test period from the month the test was run. If something was not measured, whether it is zero is also unknown. Confirm that source links open from the location of the final viewing file, and refer to local sources not included in the distribution by document name rather than by link.
+For tables, check that each row read alone shows the method, criterion, and period. Distinguish ranking reversals from ties, and do not compare a future value on one side only with a past value on the other. Distinguish not stated from not measured. Separate stop criteria from the time of judgment, and leave operations not determined by the records as open items.
 
-記事解説では [記事の仕上げ](../mats-mode/playbooks/article.md) に戻り、導入の問いが結びで回収されるか確認する。役割が主題なら、一枚の図から全員の仕事と受け渡しを復元する。表紙と本文の出典を照合する。「弱い仕組みを増やす」「欠けた部品」「別文脈」のような言い回しが読者の動作を表すかを点検し、誰が何を見て何を変えるかで言い換える。
+For article explainers, return to [Finishing articles](../mats-mode/playbooks/article.md) and confirm that the conclusion resolves the question raised in the introduction. If roles are the subject, reconstruct everyone's work and handoffs from a single figure. Cross-check the sources on the cover and in the body. Check whether phrasings such as 「弱い仕組みを増やす」「欠けた部品」「別文脈」 describe reader actions, and rephrase them in terms of who looks at what and changes what.

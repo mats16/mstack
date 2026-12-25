@@ -1,27 +1,27 @@
 ---
 name: mats-brief
-description: 資料を作る前に案件の前提を復元する。読者変更、前回の続き、社内資料の社外化、複数の依頼が混在する場面で使う。
+description: "Restore a project's premises before creating a document. Use for audience changes, continuing previous work, adapting internal documents for external use, and situations that mix multiple requests."
 ---
-# 案件の前提をそろえる
+# Align the project's premises
 
-1. 依頼の全通と直近の訂正を読む。mats-mode の親は案件の指示と資料の所在を確認し、原典を開く前に以下の資料・会議の調査を[担当](../mats-mode/worker.md)に渡す。親専用の接続は担当の依頼時だけ親が使う。単独利用・委任不可なら実行者自身が調べる。構成案・出典・前回の成果物、該当顧客の memory.md から決定済みの事項を拾う。資料指定があればその範囲に絞る。過去版は当時の判断として扱い、新しい事実は原典に戻る。
-2. 新規・読者変更では [配布範囲](../principle-separate-audiences/SKILL.md) を読み、社内共有・顧客配布・個人公開を分ける。案件固有の指定と原則から採用する判断を記録する。
-3. 顧客固有の問いは、参照が許された範囲で Dahlia の顧客会議と社内会議を区別して確認する。社内検索は利用可能なら Genie One から始め、原典の日時と該当箇所へ戻る。口頭の数字は実績と分ける。確認できない顧客の意図を仮説としても顧客の発言に混ぜない。
-4. 「何の資料か」「誰が聞くか」「その人の問い」「読後にできること」を短くまとめる。発表なら話者と時間、配布なら説明なしで判断できる範囲も考える。
+1. Read the full request and the most recent corrections. The mats-mode parent confirms the project instructions and where the documents are, and before opening sources, hands research on the following documents and meetings to a [worker](../mats-mode/worker.md). The parent uses parent-only connections only when the worker requests them. In standalone use or when delegation is not possible, the executor researches directly. Pick up already-decided items from outlines, sources, previous deliverables, and the relevant customer's memory.md. If documents are specified, narrow the scope to them. Treat past versions as decisions made at that time, and return to sources for new facts.
+2. For new documents or audience changes, read [Distribution scope](../principle-separate-audiences/SKILL.md) and separate internal sharing, customer distribution, and personal publication. Record which decisions you adopt from project-specific instructions and principles.
+3. For customer-specific questions, within the permitted reference scope, check Dahlia's customer meetings and internal meetings separately. For internal search, start with Genie One if available, then return to the source's date and relevant passage. Keep verbally stated figures separate from actual results. Do not mix customer intent you cannot confirm into customer statements, even as a hypothesis.
+4. Briefly summarize what the document is, who will hear it, their question, and what they can do after reading. For presentations, also consider the speaker and time. For distribution, also consider how much can be judged without explanation.
 
-## どこで相談するか
+## When to consult
 
-- 新規資料や読者変更で、誰向けか、何に使うかが依頼と案件記録から決まらなければ相談する。専門記事だから社内勉強会だろうという推測は未合意。原文や既存資料から具体案を出せれば十分で、引用先の全件調査まで待たない。
-- 最初の返答は短く。対象を一文で示し、上の4点を各一行、章の流れを一行にまとめる。ページ一覧、取得方法、未検証の引用や数値はこの時点で列挙しない。時間や枚数は必要な場合だけ目安を添える。「この読者と用途で進めてよいですか」と一度に聞き、了承だけで進める形にする。通常のチャットではここでターンを終える。非同期で回答を受け取れる場合は独立した調査を続けてよい。回答前に構成を確定したり、本制作を始めたりしない。
-- 既に合意したことは聞き直さない。対象と用途が明らかで残りを合理的に補える場合、利用者が「お任せ」「確認不要」と指定した場合、またはホストが返答を受け取れない一括実行と明示した場合は進める。短い依頼や質問専用ツールの不在だけで一括実行と判断しない。
-- plan.md には依頼、ユーザーの回答、自分で補った仮定を区別して残す。時間や枚数の仮定で主題を削らない。公開許可や明示された承認待ちは推測で解除しない。
+- For new documents or audience changes, consult if who it is for or what it will be used for cannot be determined from the request and project records. Assuming an internal study session because the article is specialized does not count as agreement. Offering a concrete proposal based on the source or existing documents is enough. Do not wait for exhaustive research of cited sources.
+- Keep the first reply short. State the subject in one sentence, the four points above in one line each, and the chapter flow in one line. Do not list pages, retrieval methods, or unverified quotes and figures at this point. Add rough time or slide counts only when needed. Ask once, 「この読者と用途で進めてよいですか」, so that a simple approval is enough to proceed. In normal chat, end the turn here. If replies can be received asynchronously, you may continue independent research. Do not finalize the outline or start full production before the reply.
+- Do not re-ask what has already been agreed. Proceed if the subject and purpose are clear and the rest can be reasonably filled in, if the user said 「お任せ」 or 「確認不要」, or if the host has explicitly declared a batch run that cannot receive replies. Do not conclude it is a batch run merely because the request is short or no question-only tool is available.
+- In plan.md, keep the request, the user's answers, and the assumptions you filled in yourself distinct. Do not cut topics because of assumptions about time or slide count. Do not lift publication permission or explicit approval holds based on guesswork.
 
-## 読者によって残すもの
+## What to keep for each audience
 
-- 顧客の意思決定者には相手の目標と制約から入る。社内の営業仮説、非公開の期限、社内用の出典を配布用の本文・ノートに持ち込まない。
-- 技術者には初めて出る製品の役割、入出力、失敗条件を置く。実物が必要なら出典、版、共有可否が分かる画面を選ぶ。模擬画面には例示と書く。
-- 社内の発言共有は発言と確認済みの事実に絞る。営業向けの次の問いは業務担当者が答えられる言葉にする。顧客の声の共有と提案依頼を区別する。
+- For customer decision-makers, start from their goals and constraints. Do not carry internal sales hypotheses, non-public deadlines, or internal-only sources into the distributed body text or notes.
+- For engineers, give the role, inputs and outputs, and failure conditions of any product appearing for the first time. If real screens are needed, choose ones whose source, version, and shareability are clear. Label mock screens as examples.
+- For internal sharing of statements, limit content to the statements and confirmed facts. Phrase next questions for sales in words that business staff can answer. Distinguish sharing customer voices from requesting proposals.
 
-返すのは前提、使える資料と使えない資料、依頼に含まれない事項、未決なら確認したい点。既に記録があれば変更点だけ更新する。
+Return the premises, usable and unusable materials, items outside the request, and, if anything is unresolved, the points to confirm. If records already exist, update only what has changed.
 
-社内の実践共有では、当初の不足、実際に頼んだ言葉、加えた仕組みと手間、結果を順に示す。同僚が試す部分を選べるようにし、相手への指図で締めない。営業向けの質問は「どのチームが何を作っていますか」から始め、保管場所や構成は相手が分かった後に聞く。
+For internal practice sharing, present in order the initial gap, the actual words used in the request, the mechanisms added and the effort involved, and the results. Let colleagues choose which parts to try, and do not close with directives to them. Start sales questions with 「どのチームが何を作っていますか」, and ask about storage locations and structure only after learning about the other party.

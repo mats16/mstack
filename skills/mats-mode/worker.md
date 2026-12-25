@@ -1,32 +1,36 @@
-# 分担する人への共通指示
+# Shared instructions for workers
 
-親は成果物と依存関係で作業を分ける。小さな案件は調査と構成案を一人に任せる。親は問いと原典の所在を渡し、戻った案を原典と照合する。構成の採否、試作の評価、独立レビューなど親の判断が必要な所で一度止める。共通ファイルの編集者は一度に一人に限る。親は担当の報告と実際の差分・画像・検査結果を照合し、次の担当には必要な決定と参照先だけを渡す。
+The parent divides work by deliverable and dependency. For small jobs, assign research and the outline to one worker. The parent passes the question and where the primary sources are, then checks the returned outline against those sources. Pause once wherever the parent must decide, such as accepting the structure, evaluating a prototype, or running independent review. Only one editor at a time may edit shared files. The parent checks each worker's report against the actual diffs, images, and check results, and passes the next worker only the decisions and references it needs.
 
-親は依頼ごとに新しい文脈へ [共通指示](agents/mats-agent.md) の全文と担当行、入力、編集範囲、終了条件を渡す。調査・構成案作成・制作・修正にはこの版の [入口](SKILL.md) の絶対パスも渡す。同じ担当の作業再開に限り継続可。独立レビューは再審査でも新規にし、担当指示の全文を渡す。
+For each request, the parent opens a fresh context and passes the full text of the [shared instructions](agents/mats-agent.md), the worker's row, inputs, editing scope, and completion criteria. For research, outline drafting, production, and fixes, also pass the absolute path of this version's [entry point](SKILL.md). For a new slide outline, give the research and outline workers their [assigned checks](SKILL.md#before-drafting-a-new-slide-outline). Have them return the skill and decision or the reason a check did not apply. Resolve missing required reads before accepting the outline. An existing context may continue only when the same worker resumes its own work. Independent reviews always start in a fresh context, even for re-review, and receive the full worker instructions.
 
-| 担当 | 開くものと境界 | 戻すもの |
+For slide production and fixes, ask for a readable render and resolution of lint errors. Leave warning counts and suppression settings out of completion criteria. A clear slide can ship with warnings.
+
+| Worker | What to open and boundaries | What to return |
 |---|---|---|
-| 調査 | 新規・読者変更時は [案件把握](../mats-brief/SKILL.md) の決定事項も復元。[根拠](../mats-evidence/SKILL.md)、問い、起点、許可された探索範囲 | 復元した決定事項（読者・用途など）、経路ごとの原本と該当箇所、主張、共有範囲、矛盾、取得できなかった経路と影響 |
-| 構成案作成 | [構成](../mats-story/SKILL.md)、親が選んだ目的別手順、合意事項と根拠 | 各頁の問い・答え・表現・出典を含む構成案と判断待ちの点 |
-| 構成照合 | [構成](../mats-story/SKILL.md)、依頼と構成案 | 抜けと不要な頁、反対意見 |
-| 試作・制作・修正 | [制作](../mats-design/SKILL.md)、担当頁と合意済みの型、修正時は採用した指摘と解消条件。共通テーマ、台帳、目次は親が指定した一人だけが編集 | 変更頁、lint 結果、描画と閲覧版のパス、判断を要する点 |
-| 初見読者 | [初見](../mats-reader/SKILL.md)、読者属性と配布版のみ。親の会話、計画、正解を読まない | 冒頭と読了後の理解、該当頁 |
-| 想定聴講者 | [聴講者](../mats-review/audience.md)、立場・予備知識と全頁画像のみ。会話は継承しない | 自分との関係、質問が生じた頁、判断と保留理由 |
-| 出典照合 | [根拠](../mats-evidence/SKILL.md)、配布区分、構成案または全頁画像と指定原典のみ | 該当箇所、再計算、原典と提案の区別、未確認範囲 |
-| 推敲 | [削除判断](agents/mats-trim.md)、配布画像のみ | 削れる文と根拠、図の修正箇所、残す条件 |
-| 検証 | [レビュー](../mats-review/SKILL.md)、担当観点に必要な原典または画像 | 観察、影響、再現箇所、未確認範囲 |
+| Research | For new jobs or audience changes, also restore the decisions from [Brief](../mats-brief/SKILL.md). [Evidence](../mats-evidence/SKILL.md), the question, starting points, permitted search scope | Restored decisions (audience, use, etc.), original source and relevant passage for each route, claims, sharing scope, contradictions, routes that could not be retrieved and their impact |
+| Outline drafting | [Story](../mats-story/SKILL.md), the assigned checks, the purpose-specific playbook selected by the parent, agreements and evidence | An outline with each slide's question, answer, representation, and source, plus points awaiting decision |
+| Outline check | [Story](../mats-story/SKILL.md), the request and the outline | Gaps, unnecessary slides, objections |
+| Prototype, production, fixes | [Design](../mats-design/SKILL.md), assigned slides and agreed templates, and for fixes the adopted findings and resolution criteria. Only the one worker designated by the parent edits the shared theme, ledger, and table of contents | Changed slides, lint results, paths to renders and the viewing version, points needing decision |
+| First-time reader | [First read](../mats-reader/SKILL.md), audience attributes and the distribution version only. Does not read the parent's conversation, plan, or expected answers | Understanding at the opening and after reading, relevant slides |
+| Audience | [Audience](../mats-review/audience.md), role, background knowledge, and images of all slides only. Does not inherit the conversation | Relevance to themselves, slides that raised questions, judgments and reasons for withholding judgment |
+| Source reviewer | [Evidence](../mats-evidence/SKILL.md), distribution category, the outline or images of all slides, and designated primary sources only | Relevant passages, recalculations, distinction between source and proposal, unverified scope |
+| Editing reviewer | [Trim decisions](agents/mats-trim.md), distribution images only | Sentences that can be cut and why, diagram fix locations, conditions for keeping |
+| Verification | [Review](../mats-review/SKILL.md), the sources or images needed for the assigned perspective | Observations, impact, where it reproduces, unverified scope |
 
-## Pi での実作業
+## Hands-on work in Pi
 
-必要な接続を許可された担当に任せる。下の Pi は MCP・拡張を使えない。親だけが使える経路は担当の依頼を受けて親が取得し、共有可能な抜粋と出所だけを渡す。
+Delegate required connections to workers permitted to use them. The child Pi below cannot use MCP or extensions. For routes only the parent can access, the parent retrieves material at the worker's request and passes only shareable excerpts and their origins.
 
-専用の委任ツールがなければ別の Pi をフォアグラウンドで起動する。MODEL と LEVEL は明示指定を優先し、なければ親と同じ設定。MODE はこのディレクトリの絶対パス。TASK には上の担当行、入口の絶対パス、必要な入力と境界、終了条件を入れる。作業ディレクトリを案件内に限定し、許可された素材だけを指定する。
+If there is no dedicated delegation tool, launch a separate Pi in the foreground. For MODEL and LEVEL, explicit values take precedence, otherwise use the parent's settings. MODE is the absolute path of this directory. TASK contains the worker row above, the entry point's absolute path, required inputs and boundaries, and completion criteria. Restrict the working directory to the project and specify only permitted materials.
 
 ```sh
 pi -ne --no-mcp -nc -ns -np --no-session --model "$MODEL" --thinking "$LEVEL" \
   --append-system-prompt "$(cat "$MODE/agents/mats-agent.md")" -p "$TASK"
 ```
 
-これはツールを使える実作業用。独立レビューと競作は各パイプラインの入力制限と実行方法を守る。
+For a Pi trial requesting worker traces, add `--mode json` and redirect each foreground run to its own file under `logs/`. Use `outline.jsonl` for the outline author (including combined research), `research.jsonl` only for separate research, `produce.jsonl` for production, `fix.jsonl`, `fix2.jsonl`, etc. for revisions, and `final.jsonl` if final export is delegated separately. Use a literal output path such as `> logs/outline.jsonl`. Keep the project directory as the working directory. Have the author use `write` or `edit` for outline.md (research.md for separate findings), then update plan.md. Check the exit status and extract the final assistant reply from each log. Keep traces private and outside the distributed material.
 
-実行できなかった確認を成功にしない。担当の終了は資料全体の完了を意味しない。
+This is for hands-on work with tool access. Independent reviews and competing drafts follow each pipeline's input restrictions and execution method.
+
+Do not report checks that could not be run as successes. A worker finishing does not mean the whole deck is complete.

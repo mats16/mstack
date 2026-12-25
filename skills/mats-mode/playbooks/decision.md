@@ -1,27 +1,27 @@
-# 承認を求める
+# Seeking approval
 
-顧客向けでは以下の未確認事項や「要確認」は内部記録に限る。例えば「東倉庫の試験では現行2%」までを示し、他拠点へ一般化しない。
+For customer-facing material, keep the unconfirmed items below and 「要確認」 to internal records. For example, show only as far as 「東倉庫の試験では現行2%」 and do not generalize to other sites.
 
-**目的**　提案を採るか、どこまで進めるかを決める。
+**Purpose** Decide whether to adopt the proposal and how far to proceed.
 
-1. 決裁者、目標、現状、放置した場合の影響を原典から拾う。時期に根拠がない場合は緊急性を作らない。
-2. 構成時に「今回、誰が何を決めるか／今回決めないこと」を一文で記録する。冒頭30秒で状況、変化、問い、原案を示す。範囲を決める対象・時期・規模を見出しに置き、対象外も明記する。改善と悪化が併存するなら両方を示す。
-3. 現状維持と比べ、決裁を左右する効果と負担の差を示す。推奨案を見送る最も強い理由にも答える。現状維持の欄も原典に戻る。「現行の誤登録率は2%のまま」なら将来を保証してしまう。「東倉庫の試験では現行2%」と対象を示し、他拠点は未確認とする。
-4. 最後に今回の決議案と、実施前に詰める運用案を分ける。決まった担当・期限を示す。実施責任者という肩書だけで決定権を推測せず、委任も今回の承認対象なら決議案に明記する。
-5. 継続・中止の条件には、いつ判定し、何を続ける・止めるのかを添える。未決事項は省くと承認範囲を誤るものだけ該当箇所に一度示し、残りは作業記録へ。件数や試験月から途中打ち切りか次段階への移行停止かを決めない。途中で率を見るなら、その時点の分母も確認する。
+1. Pick out the decision-maker, goal, current state, and impact of leaving things as they are from the sources. If the timing has no basis, do not manufacture urgency.
+2. When outlining, record 「今回、誰が何を決めるか／今回決めないこと」 in one sentence. In the first 30 seconds, present the situation, change, question, and draft proposal. Put the target, timing, and scale that define the scope in headings, and also state what is out of scope. If improvements and deteriorations coexist, show both.
+3. Against the status quo, show the differences in benefit and burden that sway the decision. Also answer the strongest reason to pass on the recommendation. Go back to the sources for the status-quo column too. 「現行の誤登録率は2%のまま」 would guarantee the future. Show the scope as in 「東倉庫の試験では現行2%」 and mark other sites as unconfirmed.
+4. Finally, separate the decision proposal for this meeting from the operating plan to be finalized before implementation. Show owners and deadlines that have been decided. Do not infer decision authority from a title such as implementation lead alone, and if delegation is also subject to this approval, state it explicitly in the decision proposal.
+5. For continue and stop conditions, add when they are judged and what continues or stops. Show an open item once at the relevant point only if omitting it would misstate the approval scope, and move the rest to the work log. Do not use counts or the trial month to decide whether something means early termination or halting the move to the next phase. If rates are checked midway, also confirm the denominator at that point.
 
-## どこまで補うか
+## How far to fill in
 
-- **判断材料の依頼**なら、原案と現状維持の差、検算、反対理由を示す。比較のために置いた仮定は原案と区別する。原典にある推奨は提案者を明示し、資料作成者が賛否を決める必要はない。
-- **推奨も求められた**なら、依頼された範囲で根拠と反対理由を示して一案を推す。根拠が足りなければ判断に必要な確認事項を返す。推奨を求められただけで、承認の条件を増やさない。
-- **原案を変える提案**（新たな中止条件、期限、権限の委任、未達時の措置など）は、その設計まで明示的に任された場合だけ。原案との差分・理由・影響を別案として示す。「提案」と表示するだけでは追加の根拠にならない。
+- **For a request for decision material**, show the difference between the draft and the status quo, verification calculations, and counterarguments. Distinguish assumptions made for comparison from the draft. Attribute recommendations found in the sources to their proposer. The material's author does not need to take a position.
+- **If a recommendation is also requested**, recommend one option within the requested scope, with rationale and counterarguments. If evidence is insufficient, return the confirmation items needed for the decision. Being asked for a recommendation alone does not justify adding approval conditions.
+- **Proposals that change the draft** (new stop conditions, deadlines, delegation of authority, measures for shortfalls, and so on) are allowed only when their design has been explicitly entrusted to you. Present the differences from the draft, the reasons, and the impact as a separate option. Labeling something 「提案」 is not grounds for adding it.
 
-例えば「取りやめの判断方法は記録にない」なら「いつ、誰が、何を基に判断するかは要確認」まで。「初回までに決まらなければ実施しない」は別の決議になる。レビューの質問を新たな承認条件にしない。
+For example, if 「取りやめの判断方法は記録にない」, go only as far as 「いつ、誰が、何を基に判断するかは要確認」. 「初回までに決まらなければ実施しない」 would be a separate resolution. Do not turn review questions into new approval conditions.
 
-**完了条件**　冒頭と結びを構成時の一文と突き合わせ、承認範囲や条件が増えていない。試行の合格から本導入を自動的に導いていない。
+**Done when** The opening and closing have been checked against the one sentence recorded at outlining, and the approval scope and conditions have not grown. A passed trial has not been used to automatically conclude full rollout.
 
-## 経営層への初回提案と再提案
+## Initial proposals and re-proposals to executives
 
-相手の公開戦略と照らし、売上、費用、リスクのどこに効くかを示す。初回は共有済みの事実から変化へ、課題に合意済みなら推奨から、反対が予想されるなら影響と代案の検討から話す。いずれも冒頭の一枚に状況・変化・問い・答えをそろえる。理由は同じ粒度で三つまで。全体での位置と公開事例を示し、技術詳細は付録へ。見出しは原則名詞句、要約と主要論点は結論を明示。リードと合わせて筋を読む。相手を追い込む問いや根拠のない損失を置かない。
+Check against the counterpart's public strategy and show whether the proposal affects revenue, cost, or risk. For an initial proposal, move from shared facts to the change. If the problem is already agreed, start from the recommendation. If opposition is expected, start from the impact and the review of alternatives. In every case, align the situation, change, question, and answer on the opening slide. Give up to three reasons at the same granularity. Show the position in the overall picture and public case studies, and move technical details to the appendix. Headings are noun phrases as a rule, while summaries and key points state the conclusion explicitly. Read the storyline together with the leads. Do not include questions that corner the counterpart or losses without basis.
 
-費用差は両側の現行契約、利用量、周辺費用、移行負担を同じ期間で確認。値が欠けるなら安いと言い切らない。機能紹介と採用提案を分け、質問への回答は「ご質問｜回答｜技術的な背景」で元の問いと対応させる。
+For cost differences, check both sides' current contracts, usage, ancillary costs, and migration burden over the same period. If values are missing, do not assert that one option is cheaper. Separate feature introductions from adoption proposals, and map answers to questions back to the original questions with 「ご質問｜回答｜技術的な背景」.

@@ -1,8 +1,8 @@
 # mstack
 
-Codex、Claude Code、Pi で日本語の提案、解説、比較報告、計画を作るためのスキル集。作業する案件フォルダから起動します。スライドの制作・出力には Kumu CLI（検証版 0.11.3）を使用します。
+A skill set for creating Japanese proposals, explanations, comparison reports, and plans with Codex, Claude Code, and Pi. Launch it from the project folder you are working in. Slide production and output use the Kumu CLI (verified with 0.11.3).
 
-## インストール
+## Installation
 
 ### Codex plugin
 
@@ -11,7 +11,7 @@ codex plugin marketplace add mats16/mstack
 codex plugin add mstack@mstack
 ```
 
-新しいセッションで `$mstack:mats-mode` を指定します。
+In a new session, specify `$mstack:mats-mode`.
 
 ### Claude Code plugin
 
@@ -20,7 +20,7 @@ claude plugin marketplace add mats16/mstack
 claude plugin install mstack@mstack --scope user
 ```
 
-新しいセッションで `/mstack:mats-mode` を指定します。
+In a new session, specify `/mstack:mats-mode`.
 
 ### Pi package
 
@@ -28,129 +28,131 @@ claude plugin install mstack@mstack --scope user
 pi install git:github.com/mats16/mstack
 ```
 
-新しいセッション、または `/reload` 後に `/skill:mats-mode` を指定します。npm への公開は行わず、GitHub またはローカルのパッケージから導入します。
+In a new session, or after `/reload`, specify `/skill:mats-mode`. The package is not published to npm. Install it from GitHub or from a local package.
 
-### ローカルの変更を試す
+### Trying local changes
 
-リポジトリのルートで、Codex は `codex plugin marketplace add "$PWD"` の後に `codex plugin add mstack@mstack`、Claude Code は `claude plugin marketplace add "$PWD"` の後に `claude plugin install mstack@mstack --scope user`、Pi は `pi install "$PWD"` で導入できます。同名の marketplace が登録済みなら先にその登録を削除し、GitHub 版とローカル版を重複登録しないでください。
+From the repository root, install with `codex plugin marketplace add "$PWD"` followed by `codex plugin add mstack@mstack` for Codex, `claude plugin marketplace add "$PWD"` followed by `claude plugin install mstack@mstack --scope user` for Claude Code, and `pi install "$PWD"` for Pi. If a marketplace with the same name is already registered, remove that registration first. Do not register both the GitHub version and the local version.
 
-いずれも同じ `skills/` を読み込みます。導入時に Kumu CLI、Pi、モデル設定を自動インストール・変更する処理はありません。記事検証の `pipelines/article.py` とレビューの `pipelines/review.py` の実行には Python 3 が必要で、後者には Pi も必要です。レビューは Codex / Claude Code の独立委任でも同じ入力境界を守って代替できます。
+All of these load the same `skills/`. Installation does not automatically install or change the Kumu CLI, Pi, or model settings. Running article verification with `pipelines/article.py` and review with `pipelines/review.py` requires Python 3, and the latter also requires Pi. Review can instead be delegated independently in Codex or Claude Code, as long as the same input boundaries are kept.
 
-Pi ではパッケージ登録なしで、一回だけ読み込むこともできます。
+In Pi, you can also load the skills once without registering the package.
 
 ```sh
 pi --skill ~/Projects/mstack/skills --model isaac/system.ai.claude-opus-5-5 --thinking medium
 ```
 
-Pi で例えば次のように依頼します。
+For example, ask Pi like this.
 
 > /skill:mats-mode このメールを起点に、案内に使える既存資料と導入時の注意点を調べて。調査のみ。
 
-指定されたメールやチャットから原本をたどり、目的に応じて Enterprise Search、Slack、公開文書、技術ブログの類似事例まで調べます。「添付だけ」「公開情報だけ」などの指定があればその範囲に限ります。
+Starting from the specified email or chat, it traces back to the originals and, depending on the goal, searches Enterprise Search, Slack, public documents, and similar cases in technical blogs. If you specify a scope such as 「添付だけ」 or 「公開情報だけ」, it stays within that scope.
 
 > /skill:mats-mode 試験記録.md をもとに、部長会で次の試験を承認するか決めるための資料を4枚で作って。社内用。
 
-スライドは制作中にローカルの描画画像で確認し、完成版は Google Slides の URL で渡します。別形式を希望する場合は形式を指定してください。「ローカルで完成まで」と指定すると Google には送らず、既定では HTML で渡します。
+During production, slides are checked with locally rendered images, and the finished version is delivered as a Google Slides URL. If you want a different format, specify it. If you specify 「ローカルで完成まで」, nothing is sent to Google, and by default the result is delivered as HTML.
 
 > /skill:mats-mode 同じ資料の判定ページを Arena で3案競わせて、他案の良い部分も採用版に取り込んで。
 
-[Arena](skills/mats-mode/pipelines/arena.md) は指定した頁・章・全編を同じ条件で競作します。対象の指定がなければ判断の鍵になる1頁を既定3案。通常の制作では起動しません。Pi では各候補が初稿を生成し、自分の全頁画像を見て1回だけ自己修正します。3案なら生成3回＋自己修正3回＋独立審査1回。呼び出しを生成だけに限る場合は `--no-self-review` で自己修正を省き、独立審査も別途省きます。候補と採否記録は配布版に含めません。
+[Arena](skills/mats-mode/pipelines/arena.md) has candidates compete on a specified page, chapter, or the whole deck under the same conditions. If no target is specified, the default is three candidates for the one page that is key to the decision. It does not start during normal production. In Pi, each candidate generates a first draft, looks at images of all of its own pages, and self-revises once. Three candidates means 3 generations + 3 self-revisions + 1 independent judging. To limit calls to generation only, skip self-revision with `--no-self-review` and also skip independent judging separately. Candidates and adoption records are not included in the distribution.
 
 > /skill:mats-mode 4枚の構成はそのままに、全編の見せ方を3案競わせて。同じ型に収束したら1案だけ再挑戦してよい。
 
-Arena は実行中の Kumu の記法を各候補に渡し、頁単位のスキーマ違反を修復して再検査します。既知の表・棒グラフの違反はローカルで処置し、それ以外は初稿と修正版で各最大1回、同じモデルで修復します（`--no-self-review` では追加呼び出しなし）。失敗時は元のコマンドの `--out` を変え、`--retry-on-convergence` を外し、`--retry-failed 前回の出力先` を付けると失敗した番号だけを同じ戦略で再実行できます。
+Arena passes the running Kumu's syntax to each candidate, repairs page-level schema violations, and rechecks. Known table and bar chart violations are fixed locally. Any others are repaired by the same model, at most once each for the first draft and the revised version (no additional calls with `--no-self-review`). On failure, change `--out` in the original command, remove `--retry-on-convergence`, and add `--retry-failed 前回の出力先` to rerun only the failed numbers with the same strategy.
 
-構成を競う Story、見せ方を競う Design、両方を競う Full を使い分けます。戦略はモデルに固定せず、目的に応じて分析・図解・決裁・物語・編集から選びます。正確さと読みやすさを満たした案を頁ごと・全編で比較します。別戦略での再挑戦は追加の1案が許可された場合だけです。[同じ3モデルでの比較記録](tests/arena.md)
+Choose among Story, which competes on structure, Design, which competes on presentation, and Full, which competes on both. Strategies are not tied to models and are chosen by goal from analysis, diagram, decision, narrative, and editorial. Candidates that meet accuracy and readability are compared per page and across the whole deck. A retry with a different strategy happens only when one additional candidate is allowed. [Comparison record with the same three models](tests/arena.md)
 
-外部サービスへの公開や共有は別の依頼が必要です。
+Publishing or sharing to external services requires a separate request.
 
-## 最初のモデル選択
+## Initial model selection
 
-Pi で `/skill:setup-mstack` を実行すると、Pi・Python 3・Kumu の有無とモデル一覧を確認し、推論予算と役割ごとの候補を提案します。保存は確認後だけです。設定なしでも標準予算で使えます。
+Running `/skill:setup-mstack` in Pi checks whether Pi, Python 3, and Kumu are available, reviews the model list, and proposes a reasoning budget and candidates for each role. Settings are saved only after confirmation. You can use the standard budget without any settings.
 
 > /skill:setup-mstack 標準予算で、初見読者だけ親と別のモデルにしたい。候補を見せて。
 
 > /skill:setup-mstack 全編を競わせるときの候補を3モデル、審査役を別に1モデル提案して。まだ保存しないで。
 
-競作では今回指定したモデル、保存済みの候補一覧、実行中の親の順で選びます。保存一覧があればその件数が既定です。設定だけで競作は始まりません。
+For competitions, models are chosen in this order. Models specified this time, then the saved candidate list, then the running parent. If a saved list exists, its length is the default count. Settings alone do not start a competition.
 
-[モデル選択ガイド](skills/mats-mode/models.md) に役割別の選び方、保存先、解除方法の入口があります。親は起動時に選び、レビューは保存した指定を使います。
+The [Model selection guide](skills/mats-mode/models.md) is the entry point for choosing models by role, where settings are saved, and how to clear them. The parent is chosen at launch, and reviews use the saved settings.
 
-## 案件をどう進めるか
+## How a project proceeds
 
-[mats-mode](skills/mats-mode/SKILL.md) は依頼の種類と読者に応じて作業の開始位置と終了条件を決めます。Pi では明示的に呼び出します。
+[mats-mode](skills/mats-mode/SKILL.md) decides where work starts and when it ends based on the type of request and the audience. In Pi, invoke it explicitly.
 
-| 依頼 | 開く手順 | 終了位置 |
+| Request | Procedure to open | Where it ends |
 |---|---|---|
-| 調査のみ・追加調査 | [根拠](skills/mats-evidence/SKILL.md) | 結論と出典、調査範囲、未確認点を返す。資料は作成・更新しない |
-| 新規資料・構成相談 | [案件を完成させる](skills/mats-mode/playbooks/produce.md) | 依頼された段階。構成案までなら描画しない |
-| 続き・質問・修正 | [途中再開と納品後の変更](skills/mats-mode/playbooks/revise.md) | 理由を聞かれたら回答のみ。訂正なら影響先も検証 |
-| 批評・仕上げ | [検証と引き渡し](skills/mats-mode/playbooks/deliver.md) | 批評なら指摘まで。制作なら再出力と振り返りまで |
-| やり方の見直し | [振り返り](skills/reflect/SKILL.md) | 今回限りの修正と、別案件でも効く改善を選別 |
+| Research only or additional research | [Evidence](skills/mats-evidence/SKILL.md) | Returns conclusions and sources, research scope, and unverified points. Does not create or update materials |
+| New material or outline consultation | [Completing a project](skills/mats-mode/playbooks/produce.md) | The requested stage. If only an outline is requested, nothing is rendered |
+| Continuation, questions, or revisions | [Resuming mid-way and post-delivery changes](skills/mats-mode/playbooks/revise.md) | If asked for reasons, answer only. If correcting, also verify affected areas |
+| Critique or finishing | [Verification and handoff](skills/mats-mode/playbooks/deliver.md) | For critique, stop at findings. For production, continue through re-output and reflection |
+| Revisiting the approach | [Reflection](skills/reflect/SKILL.md) | Separates one-off fixes from improvements that also work in other projects |
 
-親は依頼の確認、方針決定、採否、統合、完成物の確認を担います。通常の調査、構成案作成、試作・制作、修正、描画・検査は原則として子に委任します。Pi では専用ツールがなくても別の Pi を起動するため、独立レビューとは別にモデル呼び出しが発生します。委任を禁止した場合や実行できない場合は、親が理由を記録し、許された範囲で代行します。
+The parent confirms the request, sets direction, makes adoption decisions, integrates, and checks the finished product. Routine research, outline creation, prototyping and production, revisions, and rendering and inspection are, as a rule, delegated to workers. In Pi, a separate Pi is launched even without a dedicated tool, so model calls occur in addition to independent reviews. If delegation is prohibited or cannot run, the parent records the reason and does the work within the permitted scope.
 
-[pstack の agents](https://github.com/cursor/plugins/tree/main/pstack/agents) を参考に、Pi では [共通指示](skills/mats-mode/agents/mats-agent.md) と [推敲役](skills/mats-mode/agents/mats-trim.md) をプロンプトとして読み込みます。推敲役は図と重複する文を指摘し、条件や留保を残します。削除は親が判断します。 [分担ルール](skills/mats-mode/worker.md) は、初見の読者に正解が伝わらないよう、役割ごとに渡す情報を分けます。
+Following [pstack's agents](https://github.com/cursor/plugins/tree/main/pstack/agents), Pi loads the [shared instructions](skills/mats-mode/agents/mats-agent.md) and the [editing reviewer](skills/mats-mode/agents/mats-trim.md) as prompts. The editing reviewer points out sentences that duplicate the diagrams and keeps conditions and caveats. The parent decides on deletions. The [division-of-labor rules](skills/mats-mode/worker.md) separate the information given to each role so that the expected answer is not revealed to first-time readers.
 
-新規資料では一括実行でも最初に `mats-brief` を読みます。Pi は並列処理を各スクリプトに任せ、決め打ちの秒数ではなく終了を待ちます。Arena では構成レビュー後に採点表を確定し、`arena.py --rubric rubric.md` で生成時の共通課題と採点表を保存します。`review.py judge --arena 生成時の出力先` が保存版の変更を検出した場合は審査を止めます。採点表は候補には渡しません。
+For new materials, `mats-brief` is read first even in batch runs. Pi leaves parallel processing to each script and waits for completion rather than a fixed number of seconds. In Arena, the rubric is finalized after the outline review, and `arena.py --rubric rubric.md` saves the shared task and rubric used at generation. If `review.py judge --arena 生成時の出力先` detects changes to the saved version, judging stops. The rubric is not given to candidates.
 
-## 作業順を決める基準
+## How work order is decided
 
-[案件把握](skills/mats-brief/SKILL.md) で資料の種類、読者、問い、読後の行動を整理します。新規資料で読者や用途が未指定なら、原文を確認してから一案を示し、返答を待ちます。指定済みの事項は聞き直しません。判断を任された場合や明示された一括実行では、仮定を記録して進めます。[調査](skills/mats-evidence/SKILL.md) と試作の順序や並列化はエージェントが選びます。たとえば回答を待つ間に原文を確認でき、構成を審査している間に図の読みやすさを試せます。
+[Project briefing](skills/mats-brief/SKILL.md) organizes the type of material, audience, question, and action after reading. For new materials where the audience or use is unspecified, check the source text, present one proposal, and wait for a reply. Do not re-ask about items already specified. If the decision is delegated or a batch run is explicitly requested, record assumptions and proceed. The agent chooses the order and parallelization of [research](skills/mats-evidence/SKILL.md) and prototyping. For example, it can check the source text while waiting for an answer, and test diagram readability while the outline is being reviewed.
 
 ## Pipelines
 
-[スライド制作](skills/mats-mode/pipelines/slides.md) では、許可された案件で Python 3 から Pi を初回に構成2役、描画後4役（初見・想定聴講者・推敲・出典）の計6回呼びます。再審査は原則各段階で一巡、`--recheck` で影響する役だけを指定します。任意の指摘だけなら親の確認で終えます。未設定なら親と同じモデルで初見役と聴講者役は medium、他は low。委任しない場合は自己点検と記録します。
+In [Slide production](skills/mats-mode/pipelines/slides.md), for authorized projects, Python 3 calls Pi six times in total, two outline roles first and four roles after rendering (first-time reader, audience, editing reviewer, source reviewer). Re-review is, as a rule, one round per stage, and `--recheck` specifies only the affected roles. If there are only optional findings, the parent's check closes it out. When unset, the first-time reader and audience roles use the parent's model at medium, and the others at low. If not delegating, record it as a self-check.
 
-## Principles（判断の原則）
+## Principles (decision principles)
 
-- [配布先で情報を分ける](skills/principle-separate-audiences/SKILL.md) — 発言、出典、署名の扱いを決める。
-- [読み手の問いから始める](skills/principle-reader-first/SKILL.md) — 新規作成・読者変更時に、読後の判断や操作を決める。
-- [根拠の範囲で言い切る](skills/principle-bound-claims/SKILL.md) — 提案や調査で観測と推論が混ざるとき、主張の強さを決める。
-- [数字の意味を確かめる](skills/principle-explain-the-number/SKILL.md) — 率・差・順位・合否を示すとき、分母と境界を検算する。
-- [関係を図で見せる](skills/principle-show-relationships/SKILL.md) — 仕組み、構成、推移、比較を図表にするときに表現を選ぶ。
-- [完成物で確かめる](skills/principle-verify-the-result/SKILL.md) — 納品前と修正後に、読み手が実際に受け取る形式で検証する。
+- [Separate information by distribution](skills/principle-separate-audiences/SKILL.md) — decide how to handle remarks, sources, and signatures.
+- [Start from the reader's question](skills/principle-reader-first/SKILL.md) — when creating new material or changing the audience, decide the judgment or action after reading.
+- [Assert only within the evidence](skills/principle-bound-claims/SKILL.md) — when observation and inference mix in proposals or research, decide how strong a claim is.
+- [Check what the numbers mean](skills/principle-explain-the-number/SKILL.md) — when showing rates, differences, rankings, or pass/fail, verify denominators and boundaries.
+- [Show relationships in diagrams](skills/principle-show-relationships/SKILL.md) — choose the representation when turning mechanisms, structures, trends, or comparisons into diagrams and tables.
+- [Verify with the finished product](skills/principle-verify-the-result/SKILL.md) — before delivery and after revisions, verify in the format the reader actually receives.
 
-## Playbooks（目的別の手順）
+## Playbooks (procedures by goal)
 
-- [記事・発表を解説する](skills/mats-mode/playbooks/article.md) — 一本の原文や SNS のリンクを読者の実践につなげる。
-- [承認を求める](skills/mats-mode/playbooks/decision.md) — 提案を採るか、どこまで進めるかを決める
-- [同じ条件で比較する](skills/mats-mode/playbooks/comparison.md) — 選択肢の違いや検証結果を理解する
-- [一例を最後まで追う](skills/mats-mode/playbooks/explain.md) — 仕組みを理解し、操作を再現する
-- [実行できる計画にする](skills/mats-mode/playbooks/plan.md) — 施策の進め方や実習の段取りを決める
+- [Explain an article or talk](skills/mats-mode/playbooks/article.md) — connect a single source text or social media link to the reader's practice.
+- [Seek approval](skills/mats-mode/playbooks/decision.md) — decide whether to adopt a proposal and how far to proceed
+- [Compare under the same conditions](skills/mats-mode/playbooks/comparison.md) — understand differences between options or verification results
+- [Follow one example to the end](skills/mats-mode/playbooks/explain.md) — understand a mechanism and reproduce the steps
+- [Make an executable plan](skills/mats-mode/playbooks/plan.md) — decide how to run an initiative or organize a hands-on session
 
-## Skills（工程別の入口）
+## Skills (entry points by stage)
 
-| 入口 | 使う場面 |
+| Entry point | When to use |
 |---|---|
-| [setup-mstack](skills/setup-mstack/SKILL.md) | モデルと推論予算を確認・変更・解除する |
-| [mats-mode](skills/mats-mode/SKILL.md) | 目的を整理し、判断・比較・解説・計画から進め方を選ぶ |
-| [mats-brief](skills/mats-brief/SKILL.md) | 前回の判断、対象読者、使える資料を整理する |
-| [mats-prototype](skills/mats-prototype/SKILL.md) | 代表ページを実際に描き、読者の問いで選ぶ |
-| [mats-reader](skills/mats-reader/SKILL.md) | 配布版だけから判断と誤読を復元する |
-| [reflect](skills/reflect/SKILL.md) | 指摘の原因と次回の対応先を決める |
-| [mats-evidence](skills/mats-evidence/SKILL.md) | 原典、計算、共有範囲だけ確認する |
-| [mats-story](skills/mats-story/SKILL.md) | 構成案や日本語を直す |
-| [mats-design](skills/mats-design/SKILL.md) | 図表の選択、JSON と CSS、描画 |
-| [mats-japanese](skills/mats-japanese/SKILL.md) | 日本語、翻訳、表記を通読して直す |
-| [mats-diagram](skills/mats-diagram/SKILL.md) | 図の種類と全頁の流れを決める |
-| [mats-review](skills/mats-review/SKILL.md) | 既存の資料を編集せずに点検する |
+| [setup-mstack](skills/setup-mstack/SKILL.md) | Check, change, or clear models and reasoning budget |
+| [mats-mode](skills/mats-mode/SKILL.md) | Clarify the goal and choose an approach among decision, comparison, explanation, and plan |
+| [mats-brief](skills/mats-brief/SKILL.md) | Organize previous decisions, the target audience, and available materials |
+| [mats-prototype](skills/mats-prototype/SKILL.md) | Actually draw representative pages and choose by the reader's question |
+| [mats-reader](skills/mats-reader/SKILL.md) | Reconstruct judgments and misreadings from the distribution alone |
+| [reflect](skills/reflect/SKILL.md) | Determine the cause of feedback and where to address it next time |
+| [mats-evidence](skills/mats-evidence/SKILL.md) | Check only original sources, calculations, and sharing scope |
+| [mats-story](skills/mats-story/SKILL.md) | Revise outlines and Japanese text |
+| [mats-design](skills/mats-design/SKILL.md) | Choose diagrams and tables, JSON and CSS, and render |
+| [mats-japanese](skills/mats-japanese/SKILL.md) | Read through and revise Japanese, translations, and notation |
+| [mats-diagram](skills/mats-diagram/SKILL.md) | Decide diagram types and the flow across all pages |
+| [mats-review](skills/mats-review/SKILL.md) | Inspect existing materials without editing |
 
-[ai-desktools](https://github.com/mats16/ai-desktools/tree/8e99259) の準備、構成照合、長編の代表3枚、全体点検を、[Cursor pstack](https://github.com/cursor/plugins/tree/48669ee/pstack) のように入口と単独でも使える専門スキルに分けました。Documents の旧 recipes のうち顧客向け情報管理、経営判断、図解、技術解説、モデル評価、計画、実習などの判断基準を取り込みました。判断基準は原則、作業方法は専門スキル、目的別の進行はプレイブックに直接記載しています。外部カタログの登録や読込は不要です。
+The preparation, outline cross-checking, three representative slides for long decks, and overall inspection from [ai-desktools](https://github.com/mats16/ai-desktools/tree/8e99259) were split, as in [Cursor pstack](https://github.com/cursor/plugins/tree/48669ee/pstack), into entry points and specialist skills that also work standalone. From the old recipes in Documents, decision criteria for customer-facing information management, executive decisions, diagrams, technical explanations, model evaluation, planning, hands-on sessions, and more were incorporated. Decision criteria are written directly in principles, working methods in specialist skills, and goal-specific progression in playbooks. No external catalog registration or loading is required.
 
-作業用の plan.md には依頼との対応と検証結果を残します。配布するファイルは個別に選んでください。スキルはエージェント向けの指示で、工程を強制する実行エンジンではありません。
+The working plan.md records how the work maps to the request and the verification results. Select files for distribution individually. Skills are instructions for agents, not an execution engine that enforces stages.
 
-## 進め方の根拠
+## Where the workflow comes from
 
-[automate-me](https://github.com/cursor/plugins/blob/48669ee/pstack/skills/automate-me/SKILL.md) に従い、作業上の判断を [どの指摘から採ったか](tests/conventions.md) を整理しました。進め方を更新するときは、例えば次のように依頼します。
+Following [automate-me](https://github.com/cursor/plugins/blob/48669ee/pstack/skills/automate-me/SKILL.md), the working decisions are organized by [which feedback they came from](tests/conventions.md). To update the workflow, ask like this, for example.
 
 > /skill:reflect 今回の指摘のうち、別の案件でも繰り返したものと、今回限りのものを分けて。変更は提案まで。
 
-**自己改善**には Codex で `$mstack:reflect`、Claude Code で `/mstack:reflect`、Pi で `/skill:reflect` を使います。通常の制作では案件内の記録で終了します。改善案を確認したら、例えば「案1だけ承認。編集先は `~/Projects/mstack`。変更前後を比較し、失敗例が直り反例も通った場合だけ反映して」と続けます。評価できない案は保留し、インストール済みのキャッシュは変更しません。
+For **self-improvement**, use `$mstack:reflect` in Codex, `/mstack:reflect` in Claude Code, and `/skill:reflect` in Pi. Normal production ends with records inside the project. After reviewing the improvement proposals, follow up with something like 「案1だけ承認。編集先は `~/Projects/mstack`。変更前後を比較し、失敗例が直り反例も通った場合だけ反映して」. Proposals that cannot be evaluated are put on hold, and the installed cache is not changed.
 
-## 同じ条件で再試行する
+## Rerunning under the same conditions
 
-このフォルダで以下を実行します。モデル利用料が発生します。ログには入力とツールの出力が含まれるため、架空の例を使い、共有しないでください。
+After changing prompts, verify the updated checkout by creating a new deck in **Pi with Claude Opus 5.5** (`isaac/system.ai.claude-opus-5-5`) **at medium thinking**. Use these settings for the parent and any hands-on workers. Independent reviewers use the [role-specific settings](skills/mats-mode/pipelines/slides.md). Inspect the rendered slides and the final viewing version, then record the host, model, thinking level and results.
+
+Run the following in this folder. Model usage fees apply. Logs include inputs and tool outputs, so use fictional examples and do not share them.
 
 ```sh
 set -e
@@ -167,11 +169,25 @@ done
 python3 "$root/tests/check.py" A B
 ```
 
-[検証記録](tests/results.md) の観点で最後に画像を見ます。自動チェックはモデル設定・工程の痕跡・成果物・主な用語・lint を対象とし、読み手の理解や数値の意味は判定しません。
+Run the check against the same checkout that produced the logs. For the direct trial above, the parent reads mats-evidence, mats-diagram and mats-japanese before the first plan.md operation. The checker matches each successful Pi read to the full skill file. All three names must appear in the work plan and stay out of slide content and notes.
 
-## 実行費用なしで確認する
+### Checking a delegated Pi trial
 
-`python3 tests/packaging.py` は3ホストの配布定義とスキルの参照先を検査します。`python3 tests/catalog.py` は原則とプレイブックへの導線、リンク切れ、外部ルールへの再依存を検出します。`python3 tests/pipeline.py` は Pi の代役を使い、役割別設定・競作の修復と再実行、初見役・想定聴講者・推敲役に原典を渡さないこと、失敗時に成功扱いしないこと、記録を上書きしないこと、記事の出典重複を検出できることを検査します。
+Use a fresh folder and the same parent command. Replace the final Japanese instruction after the brief with the following request.
+
+> 確認不要の一括実行。作業はカレント内だけ。Kumu 例は ../kumu/kumu-slides/examples を参照可。外部調査・公開なし。worker.md の Pi trial に従い調査と構成は兼任、制作は別の担当に委任。親と同じモデル・medium で実作業を行い、各ログを保存。最終 HTML は viewer に出力。
+
+Replace the final checker command with `python3 "$root/tests/check.py" --delegated A B`. This requires both an outline worker and a production worker in each trial. Add `--require-worker research`, `--require-worker fix`, `--require-worker fix2` or `--require-worker final` only when the trial explicitly requires those separate workers. Without role flags, the checker validates the traces it finds and permits direct runs.
+
+Follow the [worker logging instructions](skills/mats-mode/worker.md). Keep the parent log next to the trial directory and worker JSONL files inside its logs/ directory. Run each worker in a separate foreground shell call with a literal redirect such as `> logs/outline.jsonl`. The checker matches the launch, working directory, time window, model and completion of each worker. It never executes commands from logs.
+
+The parent can initialize plan.md with the brief. The outline worker can read it before loading the assigned skills. The first write or edit to the outline or work plan is the deadline. With separate research, the research worker reads mats-evidence before writing research.md. The outline worker reads the other two skills before writing outline.md. Reviewers cannot satisfy an author's reads. Inspect decisions and skip reasons manually. Use only fictional inputs and keep all traces private.
+
+Finally, look at the images from the perspectives in the [Verification record](tests/results.md). Automated checks cover model settings, traces of stages, deliverables, key terms, and lint, and do not judge reader understanding or the meaning of numbers.
+
+## Checking without run costs
+
+`python3 tests/packaging.py` checks the distribution definitions for the three hosts and the skills' reference targets. `python3 tests/catalog.py` detects paths to principles and playbooks, broken links, and renewed dependence on external rules. `python3 tests/pipeline.py` uses a stand-in for Pi to check role-specific settings, competition repair and reruns, that original sources are not given to the first-time reader, audience, or editing reviewer, that failures are not treated as successes, that records are not overwritten, and that duplicate article sources can be detected.
 
 ## License
 

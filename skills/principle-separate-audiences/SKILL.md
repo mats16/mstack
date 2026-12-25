@@ -1,15 +1,15 @@
 ---
 name: principle-separate-audiences
-description: 社内共有、顧客への配布、個人の公開で、発言・出典・署名をどこまで使えるか判断する。
+description: "Decide how far remarks, sources, and signatures can be used in internal sharing, customer distribution, and personal publication."
 ---
-# 読者に渡せる情報だけで成立させる
+# Make it work with only what the audience may receive
 
-社内の仮説は確認の手掛かり。顧客の発言として引用しない。顧客向けの製品説明は相手が開ける公式情報に戻す。別部署への説明で会議名や発言者を漏らさない。本文に加えてノート、画像、リンク先、添付データから社内の Jira、Slack、案件メモ、未公開の予定を除く。
+Internal hypotheses are leads for verification. Do not quote them as customer remarks. Base customer-facing product explanations on official information the customer can open. When explaining to another department, do not leak meeting names or speakers. Remove internal Jira, Slack, deal notes, and unpublished schedules not only from the body but also from notes, images, linked pages, and attached data.
 
-顧客向けでは、他の手順が留保の明記を求めても、自社の調査不足や推測は配布物から外す。「記載がない」「不明」「確認中」「とみられる」や同義の表現は、根拠を探すための内部記録に限る。語尾だけを削って断定したり、資料の沈黙を非対応と解釈したりしない。裏付けのある範囲に絞り、根拠のない行は省く。省くと判断を誤る場合は結論を保留し、配布前に依頼者へ別途伝える。
+For customers, even if other procedures require stating reservations, remove your own company's research gaps and guesses from the distribution. Limit 「記載がない」「不明」「確認中」「とみられる」 and synonymous expressions to internal records used to find evidence. Do not just strip hedging endings to make assertions, and do not infer that a feature is unsupported just because a document omits it. Narrow to the supported scope and omit unsupported rows. If omitting them would mislead the decision, withhold the conclusion and tell the requester separately before distribution.
 
-社内向けでは、判断を左右する不確実性を結論のそばの本文に残す。確認済みの事実と仮説を分け、仮説には根拠と限界を添える。何が未確認で、結果次第で判断がどう変わり、何をどう確かめるかを示す。確認方法の案は提案と分かるようにし、確認中という進捗や担当・期限を作らない。無関係な不明点は並べない。
+For internal audiences, keep uncertainties that affect the decision in the body near the conclusion. Separate confirmed facts from hypotheses, and attach the basis and limits to each hypothesis. Show what is unconfirmed, how the decision changes depending on the result, and what to verify and how. Mark proposed verification methods as proposals, and do not invent "in progress" status, owners, or deadlines. Do not list unrelated unknowns.
 
-社内の発言共有では一人一行で発言と背景を保ち、評価や提案を分離。営業が聞く問いは業務担当者が答えられるものにする。実践共有は作る前の困り事、工夫、失敗、再現手順を具体例で追う。
+When sharing internal remarks, keep one person per line with the remark and its context, and separate evaluations and proposals. Questions for sales to ask should be ones business staff can answer. When sharing a practice, use concrete examples to show the original problem, what you tried, what failed, and how to reproduce the result.
 
-個人の公開物は会社名、ロゴ、署名、テンプレート、画面に残る表示を点検し、中立なテーマを使う。第三者の再現には非公式であることを示す。元資料の著作者や出典は消さない。
+For personal publications, check company names, logos, signatures, templates, and text visible on screens, and use a neutral theme. Indicate that third-party reproductions are unofficial. Do not remove the original material's author or source.

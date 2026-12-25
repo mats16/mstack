@@ -1,16 +1,16 @@
-# 途中再開と納品後の変更
+# Resuming work and post-delivery changes
 
-親は調査や頁割りが必要なら[担当](../worker.md)に渡す。最終の編集元と閲覧版、作業記録、今回の指示を突き合わせる。直前の表示と保存内容が違えば編集元を特定してから進める。複数の依頼があるときは質問へ先に答え、修正は影響が最も広い行を使う。
+If research or slide pagination is needed, the parent hands it to a [worker](../worker.md). Compare the final source file, the viewing version, the work log, and the current instructions. If the last display differs from the saved content, identify the source file before proceeding. When there are multiple requests, answer questions first, and for edits use the row with the widest impact.
 
-| 変更 | 戻る場所 | 終了条件 |
+| Change | Return to | Exit criteria |
 |---|---|---|
-| 出典・理由の質問 | [根拠](../../mats-evidence/SKILL.md) で確認 | 根拠か不明を返す。資料を編集しない |
-| 誤字・配置 | 対象頁と同じ表記の出現箇所 | 依頼範囲を直し、変更頁の再描画と閲覧版更新。全体の再設計はしない |
-| 頁の追加・図の作り直し | 対象の問いだけ [既存スライドの選定](../../mats-evidence/SKILL.md#既存スライドの選定) に戻る | 採用した素材と変更頁を並べて確認 |
-| 表現・図の単調さ | [日本語](../../mats-japanese/SKILL.md) と [図解](../../mats-diagram/SKILL.md) で該当箇所と前後を比較 | 言い換えで条件が消えず、図から関係を追える |
-| 調査範囲の拡大 | [根拠](../../mats-evidence/SKILL.md) で不足する視点を調べる | 結論や適用条件の変化を返す。更新も頼まれた場合のみ関連頁に反映 |
-| 数字・図の意味 | 原典と計算から見直す | 同じ値、派生値、判定、注記を横断照合。古い結論が残っていない |
-| 増減・並べ替え | 構成から再開 | 章番号、目次、本文、ノートの参照と見出しの流れを再確認 |
-| 読者・問い・配布先の変更 | 別版として [案件把握からやり直す](produce.md) | 旧版を残し、再利用する要素も共有範囲を再判定 |
+| Questions about sources or reasons | Check in [Evidence](../../mats-evidence/SKILL.md) | Return the evidence or state that it is unknown. Do not edit the material |
+| Typos and layout | The target slide and every occurrence of the same wording | Fix the requested scope, re-render changed slides, and update the viewing version. Do not redesign the whole |
+| Adding slides or redoing diagrams | Return to [Selecting existing slides](../../mats-evidence/SKILL.md#selecting-existing-slides) for the target question only | Compare the adopted material and changed slides side by side |
+| Monotonous wording or diagrams | Compare the relevant part and its surroundings using [Japanese](../../mats-japanese/SKILL.md) and [Diagrams](../../mats-diagram/SKILL.md) | Rewording does not drop conditions, and relationships can be traced from the diagram |
+| Expanding research scope | Investigate missing perspectives in [Evidence](../../mats-evidence/SKILL.md) | Return changes to the conclusion or conditions of applicability. Reflect them in related slides only if an update is also requested |
+| Meaning of numbers or diagrams | Re-examine from the original source and calculations | Cross-check identical values, derived values, judgments, and annotations. No stale conclusions remain |
+| Adding, removing, or reordering | Resume from the outline | Recheck chapter numbers, table of contents, body, note references, and heading flow |
+| Change of audience, question, or distribution target | [Restart from understanding the engagement](produce.md) as a separate version | Keep the old version, and redetermine the sharing scope of reused elements too |
 
-編集した場合は [検証と引き渡し](deliver.md) を影響範囲に適用する。再開時に完了済みの工程を繰り返すのは、その前提が変わった場合だけ。
+If you edit, apply [Verification and handoff](deliver.md) to the affected scope. On resuming, repeat completed steps only if their premises have changed.

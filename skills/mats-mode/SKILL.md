@@ -1,61 +1,77 @@
 ---
 name: mats-mode
-description: "mats-mode を指定して調査や資料作成を進めるとき、いつもの資料作成の進め方を適用するとき、またはその進め方を見直すときに使う。"
+description: "Use mats-mode to research a question, create Japanese materials, or review the usual production workflow."
 disable-model-invocation: true
 ---
 # mats-mode
 
-親は依頼を確認し、方針を決める。原典を開く前・頁割りの前に[担当](worker.md)を起動する。親に残すのは進行、採否、統合、検証と報告。担当として呼ばれた子は指定範囲だけを実行し、再委任しない。リンクはこのファイル基準。使う手順と該当する原則の全文を、その判断の前に開く。一覧を求められたら名称、用途、参照先を案内して止める。
+Write materials in Japanese unless the requester specifies another language.
 
-## 新規資料の最初の返答
+The parent confirms the request and sets the direction. Launch a [worker](worker.md) before opening sources and before breaking content into pages. The parent tracks progress, decides what to accept, integrates the work, verifies it, and reports the results. A child called as a worker executes only the assigned scope and does not re-delegate. Links are relative to this file. Before each decision, open the full text of the procedure in use and the applicable principles. When asked for a list, give names, purposes, and references, then stop.
 
-新規資料は最初に [案件把握](../mats-brief/SKILL.md) の全文を開く。Pi では最初のツール呼び出しで `read` を使い、パス末尾を `mats-brief/SKILL.md` とする。読者・用途の指定済み、一括実行、Arena でも省略しない。確認不要とは質問を省くことであり、案件把握を省くことではない。資料の種類・読者・問い・読後の行動を確かめてから構成に進む。
+## First reply for a new document
 
-読者か用途が未指定なら、[案件把握](../mats-brief/SKILL.md) に従い、対象を特定した時点でおすすめの構成を一案示し、返答を待つ。URL と「解説スライドを作って」だけの依頼も該当する。通常の Pi は対話として扱い、質問ツールがなくても本文で尋ねる。判断を任された場合や明示されたバッチ実行の扱いも案件把握に従う。
+For a new document, first open the full text of [Project brief](../mats-brief/SKILL.md). In Pi, use `read` in the first tool call, with the path ending in `mats-brief/SKILL.md`. Do not skip it even when the audience and purpose are already specified, in batch runs, or in Arena. "No confirmation needed" means skipping questions, not skipping the project brief. Confirm the document type, audience, question, and post-reading action before moving on to the outline.
 
-## まず何をするか
+If the audience or purpose is unspecified, follow [Project brief](../mats-brief/SKILL.md). Once the subject is identified, propose one recommended outline and wait for a reply. This also applies to requests consisting only of a URL and 「解説スライドを作って」. Treat ordinary Pi sessions as conversations, and ask in the message body even without a question tool. Handling of delegated judgment and explicitly declared batch runs also follows Project brief.
 
-- 初期設定や予算変更は [セットアップ](../setup-mstack/SKILL.md) へ。委任前は [モデル選択ガイド](models.md) と保存設定を確認し、今回の明示指定を優先する。
-- 調査だけ（追加調査を含む）なら親は問いと範囲を調査担当に渡す。資料の読者・用途確認は不要。担当は [根拠](../mats-evidence/SKILL.md) を開き、対象の経路（社内資料・Slack の返信・公式初報・後続告知・技術ブログ）ごとにまず一件ずつ原本を読み、残る問いと例外を深掘りする。調査対象が複数経路なら、取得件数にかかわらず回答・構成の直前に [調査を終える前に](../mats-evidence/check.md) を開き、漏れを補完する。担当が結論、該当箇所、調べた範囲、取得を阻んだ理由と影響を返し、親が照合して回答する。構成・制作・既存資料の更新・制作レビューには進まない。
-- 新規資料・構成案は [案件を完成させる](playbooks/produce.md) を開き、頼まれた段階まで進める。
-- 続き、既存資料への質問、指摘、読者の変更は [途中再開と納品後の変更](playbooks/revise.md) で戻る場所を決める。
-- レビューだけなら [検証と引き渡し](playbooks/deliver.md) の照合まで。改善の相談やモード更新は [振り返り](../reflect/SKILL.md) から始める。
+## Before drafting a new slide outline
 
-## 終了前の確認
+Once the brief allows outlining, put the selected playbook’s steps and the checks below on the internal task list. Keep the step numbers or headings. Assign each check to the person doing the work, including the parent when working directly. A single slide or a single supplied source still needs these checks.
 
-完成までの依頼では、初稿後に [レビュー](../mats-review/SKILL.md)、処置後に [振り返り](../reflect/SKILL.md) の本文をそれぞれ開く。短い文書でも省かない。最後に作業記録で「どの指摘をどう直し、再確認したか」「次回に残す範囲」を確認する。質問だけ、構成だけ、レビューだけなら、その先へ進まない。
+| When | Who reads what before drafting the outline | Decision to record |
+|---|---|---|
+| Checking sources for the slides | Researcher reads [Evidence](../mats-evidence/SKILL.md) | Which claims or calculations the permitted sources support |
+| Planning any slide sequence | Outline author reads [Diagrams](../mats-diagram/SKILL.md) | Which visual best answers the reader’s question |
+| Writing, translating or revising Japanese slide copy | Outline author reads [Japanese](../mats-japanese/SKILL.md) | Which heading or label to use and why |
 
-## 判断と自律性
+The parent may record the brief and assignments in plan.md before delegation. The author must finish the assigned reads before writing any outline content, including in plan.md. A separate researcher must finish the evidence read before handing off findings. Read each applicable file in full from this checkout once per working context. In Pi, use a separate `read` for each and finish any truncated read. A missing read blocks the dependent step. A later reviewer cannot do it for the author.
 
-最新の明示指示、案件固有の決定、目的別の手順、共通原則の順に照合する。実測と矛盾する決まりは根拠を添えて扱いを説明する。手順の順番は依存関係で決める。返答待ちでも、どの回答でも使える調査や試作は進めてよい。試せる見せ方は実物で比べる。外部公開や送付は明示依頼の範囲に限る。
+Keep the checklist in the existing work plan. For each applicable check, pair the skill name with the concrete choice it informed. Keep inapplicable steps with a one-line `skip: <reason>`. Only cite skills actually read by the responsible author. Keep this record out of the distributed slides and notes.
 
-## Pipelines（制作と検証）
+## What to do first
 
-新規・修正で「Arena」「複数案を競わせて」など同じスライドの競作を頼まれたら、構成を固定する前に [Arena](pipelines/arena.md) を開く。目的別手順に合わせて戦略を分け、構成・表現・両方のどこを競わせるか決める。単なる複数枚の依頼では起動しない。構成だけ・批評だけの終了位置は変えない。
+- For initial setup or budget changes, go to [Setup](../setup-mstack/SKILL.md). Before delegating, check the [Model selection guide](models.md) and saved settings, giving priority to explicit instructions for this run.
+- For research only (including follow-up research), the parent passes the question and scope to a research worker. No confirmation of the document's audience or purpose is needed. The worker opens [Evidence](../mats-evidence/SKILL.md), first reads one original for each relevant channel (internal documents, Slack replies, official first announcements, follow-up announcements, technical blogs), then digs into remaining questions and exceptions. If the research spans multiple channels, open [Before finishing research](../mats-evidence/check.md) right before answering or outlining, regardless of how many items were retrieved, and fill any gaps. The worker returns conclusions, relevant passages, the scope searched, and what blocked retrieval along with its impact, and the parent cross-checks and answers. Do not proceed to outlining, production, updating existing documents, or production review.
+- For new documents and outline proposals, open [Complete the project](playbooks/produce.md) and proceed to the requested stage.
+- For continuations, questions about existing documents, feedback, or audience changes, use [Resuming and post-delivery changes](playbooks/revise.md) to decide where to return.
+- For review only, go as far as cross-checking in [Verification and handoff](playbooks/deliver.md). Start improvement discussions and mode updates from [Reflection](../reflect/SKILL.md).
 
-スライド制作では [二段階レビュー](pipelines/slides.md) を構成時と描画後に実行する。原稿と図表の判断はこのパッケージ内で完結する。Kumu CLI は制作・出力に使う。制作中はローカルの描画画像で確認し、別形式やローカル限定の指定がなければ、[完成版を Google Slides で納品する](playbooks/deliver.md)。
+## Checks before finishing
 
-Pi の `arena.py` と `review.py` は内部で並列実行する。親は各コマンドをフォアグラウンドで実行し、終了コードと出力を確認してから次へ進む。バックグラウンド起動や `sleep` による時間待ちはしない。ツールのタイムアウトは処理が終われば即座に戻る上限として十分長く設定する。
+For requests through completion, open the body of [Review](../mats-review/SKILL.md) after the first draft, and the body of [Reflection](../reflect/SKILL.md) after applying fixes. Do not skip these even for short documents. Finally, confirm in the work log how each finding was addressed and rechecked, and what to carry forward. For question-only, outline-only, or review-only requests, do not go further.
 
-## 分担
+## Judgment and autonomy
 
-短い依頼や改訂でも、調査・構成案・試作・制作・修正・描画は子に任せる。独立レビューは作成の委任に数えない。会話だけで答えられる質問は直接返す。委任禁止、入力の許可がない、実行手段が使えない場合は理由を記録し、許された範囲で親が代行する。初見読者には会話を継承させない。独立した作業だけを並行する。指定のモデルや役割が利用できないときは実行した範囲を伝える。自己点検を独立レビューに数えない。
+Check the latest explicit instructions first, then project-specific decisions, then playbooks, then shared principles. When a rule contradicts measurements, explain how you are handling it and give the evidence. Order steps by their dependencies. While waiting for a reply, you may proceed with research or prototypes that will be useful whatever the answer. Compare presentation options you can try using actual artifacts. Limit external publishing or sending to the scope explicitly requested.
 
-## Principles（判断の原則）
+## Pipelines (production and verification)
 
-- [配布先で情報を分ける](../principle-separate-audiences/SKILL.md) — 発言、出典、署名の扱いを決める。
-- [読み手の問いから始める](../principle-reader-first/SKILL.md) — 新規作成・読者変更時に、読後の判断や操作を決める。
-- [根拠の範囲で言い切る](../principle-bound-claims/SKILL.md) — 提案や調査で観測と推論が混ざるとき、主張の強さを決める。
-- [数字の意味を確かめる](../principle-explain-the-number/SKILL.md) — 率・差・順位・合否を示すとき、分母と境界を検算する。
-- [関係を図で見せる](../principle-show-relationships/SKILL.md) — 仕組み、構成、推移、比較を図表にするときに表現を選ぶ。
-- [完成物で確かめる](../principle-verify-the-result/SKILL.md) — 納品前と修正後に、読み手が実際に受け取る形式で検証する。
+For new work or revisions, if asked for competing versions of the same slide, such as 「Arena」 or 「複数案を競わせて」, open [Arena](pipelines/arena.md) before fixing the outline. Split strategies to match the playbook and decide whether to compete on outline, expression, or both. Do not launch it for a mere request for multiple slides. Do not change the stopping point for outline-only or critique-only requests.
 
-## Playbooks（目的別の手順）
+For slide production, run the [two-stage review](pipelines/slides.md) at the outline stage and after rendering. Decisions on text and figures are completed within this package. Use Kumu CLI for production and output. During production, check with locally rendered images, and unless another format or local-only delivery is specified, [deliver the final version in Google Slides](playbooks/deliver.md).
 
-- [記事・発表を解説する](playbooks/article.md) — 一本の原文や SNS のリンクを読者の実践につなげる。
-- [承認を求める](playbooks/decision.md) — 提案を採るか、どこまで進めるかを決める
-- [同じ条件で比較する](playbooks/comparison.md) — 選択肢の違いや検証結果を理解する
-- [一例を最後まで追う](playbooks/explain.md) — 仕組みを理解し、操作を再現する
-- [実行できる計画にする](playbooks/plan.md) — 施策の進め方や実習の段取りを決める
+In Pi, the parent and workers may batch independent calls only. Run commands in the foreground. Check the exit status and output before issuing dependent calls in a later turn. Never use `sleep` to synchronize tools. `arena.py` and `review.py` already parallelize their own work. Set the tool timeout long enough to serve as an upper bound, since it returns immediately when processing finishes.
 
-複数に当てはまるときは、読者が最後にすることを優先する。比較を根拠に承認を求めるなら判断、違いを知るだけなら比較。主手順を一つ開き、その手順と完了条件を作業計画に反映する。
+## Division of labor
+
+Even for short requests or revisions, delegate research, outline proposals, prototypes, production, fixes, and rendering to children. Independent reviews do not count as delegated creation. Answer questions that can be answered from the conversation alone directly. If delegation is prohibited, input is not permitted, or the means of execution is unavailable, record the reason and have the parent act within the permitted scope. Do not pass conversation history to first-time readers. Run only independent work in parallel. When a specified model or role is unavailable, report the scope actually executed. Do not count self-checks as independent reviews.
+
+## Principles (guiding judgment)
+
+- [Separate information by distribution](../principle-separate-audiences/SKILL.md) — Decide how to handle statements, sources, and signatures.
+- [Start from the reader's question](../principle-reader-first/SKILL.md) — For new documents and audience changes, decide what the reader will judge or do after reading.
+- [Claim only within the evidence](../principle-bound-claims/SKILL.md) — Set the strength of claims when observation and inference mix in proposals or research.
+- [Check what the number means](../principle-explain-the-number/SKILL.md) — When showing rates, differences, rankings, or pass/fail results, recheck denominators and boundaries.
+- [Show relationships visually](../principle-show-relationships/SKILL.md) — Choose the representation when turning mechanisms, structures, trends, or comparisons into figures.
+- [Verify with the finished product](../principle-verify-the-result/SKILL.md) — Before delivery and after fixes, verify in the format the reader actually receives.
+
+## Playbooks (procedures by purpose)
+
+- [Explain an article or talk](playbooks/article.md) — Connect a single source or social media link to the reader's practice.
+- [Request approval](playbooks/decision.md) — Decide whether to adopt a proposal or how far to proceed
+- [Compare under the same conditions](playbooks/comparison.md) — Understand differences between options or verification results
+- [Follow one example to the end](playbooks/explain.md) — Understand a mechanism and reproduce the operations
+- [Make an executable plan](playbooks/plan.md) — Decide how to carry out an initiative or organize a hands-on session
+
+When several apply, prioritize what the reader does last. If approval is sought on the basis of a comparison, use decision. If the reader only needs to know the differences, use comparison. Open one main playbook and reflect its steps and completion criteria in the work plan.
