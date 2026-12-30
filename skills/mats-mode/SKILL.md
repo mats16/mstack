@@ -31,7 +31,7 @@ Keep the checklist in the existing work plan. For each applicable check, pair th
 
 ## What to do first
 
-- For initial setup or budget changes, go to [Setup](../setup-mstack/SKILL.md). Before delegating, check the [Model selection guide](models.md) and saved settings, giving priority to explicit instructions for this run.
+- For initial setup or budget changes, go to [Setup](../setup-mstack/SKILL.md). Before delegating, open [worker instructions](worker.md) and the applicable host guide. In Pi check the [Model selection guide](models.md) and saved settings, giving priority to explicit instructions for this run.
 - For research only (including follow-up research), the parent passes the question and scope to a research worker. No confirmation of the document's audience or purpose is needed. The worker opens [Evidence](../mats-evidence/SKILL.md), first reads one original for each relevant channel (internal documents, Slack replies, official first announcements, follow-up announcements, technical blogs), then digs into remaining questions and exceptions. If the research spans multiple channels, open [Before finishing research](../mats-evidence/check.md) right before answering or outlining, regardless of how many items were retrieved, and fill any gaps. The worker returns conclusions, relevant passages, the scope searched, and what blocked retrieval along with its impact, and the parent cross-checks and answers. Do not proceed to outlining, production, updating existing documents, or production review.
 - For new documents and outline proposals, open [Complete the project](playbooks/produce.md) and proceed to the requested stage.
 - For continuations, questions about existing documents, feedback, or audience changes, use [Resuming and post-delivery changes](playbooks/revise.md) to decide where to return.
@@ -39,7 +39,7 @@ Keep the checklist in the existing work plan. For each applicable check, pair th
 
 ## Checks before finishing
 
-For requests through completion, open the body of [Review](../mats-review/SKILL.md) after the first draft, and the body of [Reflection](../reflect/SKILL.md) after applying fixes. Do not skip these even for short documents. Finally, confirm in the work log how each finding was addressed and rechecked, and what to carry forward. For question-only, outline-only, or review-only requests, do not go further.
+For requests through completion, the parent opens [Verification and handoff](playbooks/deliver.md) and [Review](../mats-review/SKILL.md) when the first draft arrives, before starting independent review of the draft. After applying fixes, open [Reflection](../reflect/SKILL.md). Do not skip these even for short documents. Finally, confirm in the work log how each finding was addressed and rechecked, and what to carry forward. For question-only, outline-only, or review-only requests, do not go further.
 
 ## Judgment and autonomy
 
@@ -49,9 +49,7 @@ Check the latest explicit instructions first, then project-specific decisions, t
 
 For new work or revisions, if asked for competing versions of the same slide, such as 「Arena」 or 「複数案を競わせて」, open [Arena](pipelines/arena.md) before fixing the outline. Split strategies to match the playbook and decide whether to compete on outline, expression, or both. Do not launch it for a mere request for multiple slides. Do not change the stopping point for outline-only or critique-only requests.
 
-For slide production, run the [two-stage review](pipelines/slides.md) at the outline stage and after rendering. Decisions on text and figures are completed within this package. Use Kumu CLI for production and output. During production, check with locally rendered images, and unless another format or local-only delivery is specified, [deliver the final version in Google Slides](playbooks/deliver.md).
-
-In Pi, the parent and workers may batch independent calls only. Run commands in the foreground. Check the exit status and output before issuing dependent calls in a later turn. Never use `sleep` to synchronize tools. `arena.py` and `review.py` already parallelize their own work. Set the tool timeout long enough to serve as an upper bound, since it returns immediately when processing finishes.
+For new slides through completion, run the [two-stage review](pipelines/slides.md) at the outline stage and after rendering. Decisions on text and figures are completed within this package. Use Kumu CLI for production and output. During production, check with locally rendered images, and unless another format or local-only delivery is specified, [deliver the final version in Google Slides](playbooks/deliver.md).
 
 ## Division of labor
 

@@ -16,4 +16,4 @@ In the closing, return to the opening problem and end with wording that lets the
 
 Put the source's title, author, date, and link together on the cover. If the source was found through a post, prefer a direct link to the source. Review the citations in the body slides' JSON and the rendered footnotes, and delete lines that give only a chapter name from the same article or only 「前掲記事」. Keep the chapter mapping in plan.md. Do not remove caveats, and keep them distinct from external sources. This instruction takes precedence over the general procedure of adding a separate citation for each source.
 
-Run article.py from [Article explanation output checks](../pipelines/slides.md) on the first draft and the delivered version, and record the results in the working notes.
+Run the citation scan in [Article explanation output checks](../pipelines/slides.md) on the first draft and the delivered version, and record the results in the working notes.

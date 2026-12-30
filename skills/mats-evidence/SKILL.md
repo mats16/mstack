@@ -9,6 +9,8 @@ description: "For standalone research or document creation, find internal and ex
 - External versions use only materials the recipient can verify and facts that may be shared. Remove internal meetings, Slack, Jira, and non-public assessments from notes, images, links, and embedded data too. Manage internal records separately. If candidate body text, tables, figures, or footnotes for customers contain your company's research status or speculation, return the location and what can be shown from primary sources. If there is no support, remove the whole claim. Keep measurement conditions and known constraints. Do not delete the source while keeping the information.
 - When using Kumu's refs.json, first check the enumerated values with kumu schema refs. Distinguish original figures from calculated results, and do not change to a category with a different meaning just to pass validation. Put editorial judgments that do not fit any category in plan.md.
 
+For independent review, check the supplied outline or the text, diagrams and numbers in the images against the attached originals only. Cite passages and flag unsupported additions. For outlines, suggest follow-up questions if a perspective is missing or one source dominates.
+
 ## Starting point and scope of research
 
 For 「このメールを確認して対応を考える」, the email is the starting point. For 「このメールだけで」, limit to the specified scope, such as the body. If only a summary of the original or whether something is mentioned is needed, stop there. Answer what was researched previously from the work log, and do not mix it with new searches.

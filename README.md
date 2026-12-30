@@ -1,6 +1,6 @@
 # mstack
 
-A skill set for creating Japanese proposals, explanations, comparison reports, and plans with Codex, Claude Code, and Pi. Launch it from the project folder you are working in. Slide production and output use the Kumu CLI (verified with 0.11.3).
+A skill set for creating Japanese proposals, explanations, comparison reports, and plans with Codex, Claude Code, and Pi. Launch it from the project folder you are working in. Slide production and output use the Kumu CLI (verified with 0.11.4).
 
 ## Installation
 
@@ -34,7 +34,7 @@ In a new session, or after `/reload`, specify `/skill:mats-mode`. The package is
 
 From the repository root, install with `codex plugin marketplace add "$PWD"` followed by `codex plugin add mstack@mstack` for Codex, `claude plugin marketplace add "$PWD"` followed by `claude plugin install mstack@mstack --scope user` for Claude Code, and `pi install "$PWD"` for Pi. If a marketplace with the same name is already registered, remove that registration first. Do not register both the GitHub version and the local version.
 
-All of these load the same `skills/`. Installation does not automatically install or change the Kumu CLI, Pi, or model settings. Running article verification with `pipelines/article.py` and review with `pipelines/review.py` requires Python 3, and the latter also requires Pi. Review can instead be delegated independently in Codex or Claude Code, as long as the same input boundaries are kept.
+All of these load the same `skills/`. Installation does not automatically install or change the Kumu CLI, Pi, or model settings. Use the [native delegation guide](skills/mats-mode/harness/native.md) in Codex and Claude Code. In [Pi](skills/mats-mode/harness/pi.md), Python 3 runs isolated reviews and [Arena](skills/mats-mode/harness/pi-arena.md). The article and customer scans use Python 3 and `kumu pages` on every host. Replace `article.py DECK URL` with `scan.py DECK --article URL` and `customer.py DECK` with `scan.py DECK --customer`. You can combine both flags. The optional table locator uses Python 3.
 
 In Pi, you can also load the skills once without registering the package.
 
@@ -51,6 +51,8 @@ Starting from the specified email or chat, it traces back to the originals and, 
 > /skill:mats-mode 試験記録.md をもとに、部長会で次の試験を承認するか決めるための資料を4枚で作って。社内用。
 
 During production, slides are checked with locally rendered images, and the finished version is delivered as a Google Slides URL. If you want a different format, specify it. If you specify 「ローカルで完成まで」, nothing is sent to Google, and by default the result is delivered as HTML.
+
+When reopening an older deck with [Kumu 0.11.4](https://github.com/mats16/kumu/releases/tag/v0.11.4), re-render cards that specify both `"shape":"round-rectangle"` and `accentBar`. The strip now follows the corners. Check for duplicate strips if the deck used a separate shape as a workaround. See [Slide composition](skills/mats-design/composition.md).
 
 > /skill:mats-mode 同じ資料の判定ページを Arena で3案競わせて、他案の良い部分も採用版に取り込んで。
 
@@ -100,7 +102,7 @@ For new materials, `mats-brief` is read first even in batch runs. Pi leaves para
 
 ## Pipelines
 
-In [Slide production](skills/mats-mode/pipelines/slides.md), for authorized projects, Python 3 calls Pi six times in total, two outline roles first and four roles after rendering (first-time reader, audience, editing reviewer, source reviewer). Re-review is, as a rule, one round per stage, and `--recheck` specifies only the affected roles. If there are only optional findings, the parent's check closes it out. When unset, the first-time reader and audience roles use the parent's model at medium, and the others at low. If not delegating, record it as a self-check.
+In [Slide production](skills/mats-mode/pipelines/slides.md), the initial review of a new deck in Pi makes six calls when authorized, two outline roles first and four roles after rendering (first-time reader, audience, editing reviewer, source reviewer). Re-review is, as a rule, one round per stage, and `--recheck` specifies only the affected roles. If there are only optional findings, the parent's check closes it out. When unset, the first-time reader and audience roles use the parent's model at medium, and the others at low. If not delegating, record it as a self-check.
 
 ## Principles (decision principles)
 
@@ -179,7 +181,7 @@ Use a fresh folder and the same parent command. Replace the final Japanese instr
 
 Replace the final checker command with `python3 "$root/tests/check.py" --delegated A B`. This requires both an outline worker and a production worker in each trial. Add `--require-worker research`, `--require-worker fix`, `--require-worker fix2` or `--require-worker final` only when the trial explicitly requires those separate workers. Without role flags, the checker validates the traces it finds and permits direct runs.
 
-Follow the [worker logging instructions](skills/mats-mode/worker.md). Keep the parent log next to the trial directory and worker JSONL files inside its logs/ directory. Run each worker in a separate foreground shell call with a literal redirect such as `> logs/outline.jsonl`. The checker matches the launch, working directory, time window, model and completion of each worker. It never executes commands from logs.
+Follow the [worker logging instructions](skills/mats-mode/harness/pi.md). Keep the parent log next to the trial directory and worker JSONL files inside its logs/ directory. Run each worker in a separate foreground shell call with a literal redirect such as `> logs/outline.jsonl`. The checker matches the launch, working directory, time window, model and completion of each worker. It never executes commands from logs.
 
 The parent can initialize plan.md with the brief. The outline worker can read it before loading the assigned skills. The first write or edit to the outline or work plan is the deadline. With separate research, the research worker reads mats-evidence before writing research.md. The outline worker reads the other two skills before writing outline.md. Reviewers cannot satisfy an author's reads. Inspect decisions and skip reasons manually. Use only fictional inputs and keep all traces private.
 
@@ -187,7 +189,7 @@ Finally, look at the images from the perspectives in the [Verification record](t
 
 ## Checking without run costs
 
-`python3 tests/packaging.py` checks the distribution definitions for the three hosts and the skills' reference targets. `python3 tests/catalog.py` detects paths to principles and playbooks, broken links, and renewed dependence on external rules. `python3 tests/pipeline.py` uses a stand-in for Pi to check role-specific settings, competition repair and reruns, that original sources are not given to the first-time reader, audience, or editing reviewer, that failures are not treated as successes, that records are not overwritten, and that duplicate article sources can be detected.
+`python3 tests/packaging.py` checks the distribution definitions for the three hosts and the skills' reference targets. `python3 tests/catalog.py` detects paths to principles and playbooks, broken links, and renewed dependence on external rules. `python3 tests/pipeline.py` requires Kumu on PATH for flat and nested deck scans. It uses a stand-in for Pi to check role-specific settings, competition repair and reruns, that original sources are not given to the first-time reader, audience, or editing reviewer, that failures are not treated as successes, that records are not overwritten, and that duplicate article sources can be detected.
 
 ## License
 

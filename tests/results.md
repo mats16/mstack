@@ -1,5 +1,51 @@
 # 2026-12-23 検証記録
 
+## Minor edits and delivery checks (2026-12-31)
+
+Used Pi 1.10.0 with Claude Opus 5.5 (medium) and Kumu 0.11.4. For a local typo correction on a linked copy with access checks unavailable and external calls prohibited, Pi read both revision and delivery instructions. It skipped independent review, restored the original JSON files byte for byte and recorded the sharing and plan checks needed before retrying. No Google write was attempted. The corrected title displayed in Chrome.
+
+A new one-slide local deck with the same model and effort completed two outline reviews, four rendered reviews and a source recheck. The revised WebP and Chrome viewer showed both rounded cards and distinguished the measured result from the proposal.
+
+## Rounded card accents in Kumu 0.11.4 (2026-12-31)
+
+[Kumu 0.11.4](https://github.com/mats16/kumu/releases/tag/v0.11.4) draws a previously ignored combination of `shape` and `accentBar`. Checked the installed CLI's bundled component reference and `kumu schema slides --brief` against the [upstream change](https://github.com/mats16/kumu/pull/242).
+
+- Rendered four cards together and inspected both WebP and the local HTML in Chrome. Left and top strips followed the rounded corners. Omitting the shape gave square corners. Only the pill dropped its strip with a warning. The viewer still used `kumu-scene/1`. The table locator correctly reported page 2 alone.
+- Compared `kumu requests` with and without the two rounded strips. Each added 18 objects to its group in this local example.
+- Supplied two fixed candidate responses through a Pi stand-in to Arena with the real CLI. The prompts included the shared card guidance and current schema. Correcting a zero-based table highlight preserved both rounded cards and their strips. Both candidates rendered successfully.
+
+Created a new four-slide deck from the [fictional brief](brief.md), requesting both left and top accents on rounded cards. Used Pi 1.10.0 with Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent and the outline, production, revision and export workers. The producer read the updated composition guide. The two outline reviews, four rendered reviews and one reader recheck completed. The delegated checker passed with fix and final required.
+
+All four large WebPs matched a fresh render byte for byte. The final HTML scene matched a fresh export. Inspected every rendered page and navigated all four pages in Chrome. The four left and two top strips followed the curves without visible clipping or overlap. The table locator found pages 1 and 4. Lint reported zero errors and 43 warnings, including 29 Japanese spacing findings, three text fit estimates and one accent overuse warning.
+
+### Google Slides verification
+
+Exported a copy of the four-slide deck with `kumu new` to a private My Drive location. The isolated home lacked a copyright setting, so the first attempt stopped before creation. Set `KUMU_COPYRIGHT` to 「検証用資料（架空の試験）」 for this test only. The new presentation was unshared. Inspected all four 1600×900 Google thumbnails. All six strips followed the corners. The tables on pages 1 and 4 and the wrapped bullet on page 4 showed no clipping or overlap. With the same footer, `kumu plan` kept all four pages with no pending changes. No update was applied.
+
+## Host-specific execution and shared guidance (2026-12-31)
+
+Used Pi 1.10.0, Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) and Kumu 0.11.4. Parent and hands-on workers used medium. The Pi review runner reported low for plan, sources and trim, medium for reader and audience. Each review had a separate context. The review commands record the selected model and effort, without provider-side usage traces.
+
+### Local checks
+
+- A four-page Kumu example had one typo introduced on page 4. Pi delegated a fix, skipped independent review, and exported a local viewer. Every JSON file matched the unmodified example byte for byte. Chrome reached all four pages and displayed the corrected cell.
+- The combined scan reported the original citation and an internal note on page 2 inside a nested deck. The flat scan still detected split Japanese text and notes under a non-UTF-8 locale. The pipeline suite also checked review inputs, missing roles, failed calls, anonymous judging, changed retry instructions and delegated reads.
+
+### Arena
+
+Used two independent medium runs of the same model for one decision slide, then a separate medium judge of the same model with anonymous images. The question, comparison inputs and rubric were fixed before generation. This tests process isolation, not diversity across model families.
+
+Both initial self-reviews returned several observations for one slide. The runner rejected them. After specifying one entry per slide, replaying both saved drafts succeeded. A separate fresh run returned a dummy second page in one slot. The runner rejected it. Retrying that slot alone repaired unsupported lead markup, rendered the slide and allowed both candidates to be judged. The final instructions specify the length of both arrays. A fresh two-candidate run completed generation, self-review and judging without retries. In both drafts a band covered part of the body. The revised images exposed the hidden details. The judge recommended the table for direct comparison. The chart still had small labels. No candidate was inserted into the separate four-slide trial.
+
+### Four-slide trials
+
+Ran the same [fictional brief](brief.md) from scratch with a combined research and outline worker and a separate producer. Used isolated project and Kumu directories, the standard review budget and local HTML output. No Google export. Elapsed time covers the parent session start through the final parent log write, including children. The trials overlapped and differed in layout and revision work. One run per version cannot establish a speed change or a failure rate.
+
+- Baseline `3cba429` took 14m18s with two revision workers and eight reviews. The delegated checker passed. Lint returned 13 warnings and no errors. Inspected all four Chrome pages.
+- The first revised run took 16m38s with two revision workers and seven reviews. Reviewers flagged the hypothetical five-error example as easy to mistake for an observation. The revision removed it. The reader distinguished the recorded six errors in 200 from the hypothetical seven. The four WebPs matched fresh renders and Chrome displayed the four-page HTML without clipping. Lint returned 61 warnings, including 29 spacing warnings and 15 size-step warnings, with no errors. The delegated checker confirmed the authors' reads but failed on a missing `deliver.md` call. Added the handoff link to the entry point's completion step and the first rendered review.
+- The final run took 9m42s with one revision worker and seven independent reviews (two outline checks, four rendered checks and a reader recheck). The unchanged delegated checker passed with the fix worker required. Before the rendered reviews, the parent read the complete updated delivery playbook. The producer also opened the shared composition guidance. Page 3 limits the observed increase to one trial of 200 returns and separates six recorded errors from a hypothetical seventh.
+- All four final WebPs matched fresh renders byte for byte. Inspected the renders and all four pages in the local Chrome viewer. The page 4 quotation wrapped within its box. No clipping or overlap was visible. Lint reported zero errors and 13 warnings with no suppressions. These covered title size, estimated fit, spacing, type scale, missing source links, no separate cover and an open question about stopping the trial. The supplied record has no URL and does not specify when or by whom to stop.
+
 ## Fresh run with advisory lint warnings throughout (2026-12-25)
 
 Repeated the [same brief](brief.md) in an empty directory with the previous prompt and Kumu 0.11.3. Pi ran Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent, combined research and outline worker, producer and four revision workers. The ten independent reviews comprised two outline checks, four rendered draft checks and a four-role recheck. Plan, sources and trim used low effort. Reader and audience used medium. The parent checked the final wording and layout edits after re-review.

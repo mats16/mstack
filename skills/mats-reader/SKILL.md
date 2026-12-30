@@ -4,7 +4,7 @@ description: "Read only the distributed images or documents as a first-time read
 ---
 # Report what a first-time reader understood
 
-The only inputs are the reader's role and the distribution. Do not look for work logs, the original request, the author's explanations, others' feedback, or original sources. If you have already seen the correct answer, do not call it an independent first-time read.
+Use only the distribution. For slides, read the images in order without a role description. Report each slide’s meaning, misread diagrams, monotonous sequences and unclear Japanese. Pair each unclear phrase with your interpretation. Do not look for work logs, the original request, the author's explanations, others' feedback, or original sources. If you have already seen the correct answer, do not call it an independent first-time read.
 
 1. Looking only at the opening, record in one sentence "what is being asked of me." Do not rewrite it later.
 2. Read in order. For diagrams, point to the start, what is passed along, and the end. For comparisons, write the most important difference and the exceptions in your own words. Identify unreadable labels and indistinguishable lines by slide and position.

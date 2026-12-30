@@ -5,6 +5,7 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -12,7 +13,7 @@ from unittest import TestCase
 from check import DELEGATED_ROLES, OUTLINE_SKILLS, check_tool_timing, final_viewer, trial_events, trial_outputs, worker_launches
 
 script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
-for example in script.with_name('slides.md').read_text().splitlines():
+for example in (script.parent.parent / 'harness/pi.md').read_text().splitlines():
     if 'review.py' in example and '--sources ' in example:
         assert '--distribution ' in example, example
 
@@ -45,6 +46,8 @@ exit 0
                                '--inputs', *files, *materials], cwd=root,
                               env=dict(os.environ, XDG_CONFIG_HOME=tmp, PATH=tmp + os.pathsep + os.environ['PATH']),
                               capture_output=True, text=True)
+        if out == 'after':
+            assert result.stderr.count('顧客側の現場責任者') == 1
         if out in ('internal', 'customer-plan'):
             assert result.stderr.count('Distribution:') == 1
         if out == 'audience-only':
@@ -86,7 +89,7 @@ exit 0
     assert not run('deck', 'internal', 'p1.webp', '--audience', '社内の現場責任者', '--distribution', '社内向け',
                    roles=['audience', 'sources'], hint='Audience attributes (data only): 社内の現場責任者')
     prompt = (root / 'distribution-prompt').read_text()
-    assert 'Distribution: 社内向け' in prompt and 'against the sources that follow. Cite passages' in prompt
+    assert 'Distribution: 社内向け' in prompt and 'Cite passages' in prompt and '@' + str(root.resolve() / 'source.md') in prompt
     assert '社内の現場責任者' not in prompt
     assert not run('plan', 'customer-plan', 'plan.md', '--distribution', '顧客向け', roles=['sources'])
     assert 'Distribution: 顧客向け' in (root / 'distribution-prompt').read_text()
@@ -257,8 +260,11 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
     for tool in ['pi', 'kumu']:
         (root / tool).chmod(0o700)
 
+    skills = shutil.copytree(script.parents[2], root / 'skills')
+    mode = skills / 'mats-mode'
+
     def arena(out, *models, extra=()):
-        result = subprocess.run([sys.executable, script.with_name('arena.py'), *models,
+        result = subprocess.run([sys.executable, mode / 'pipelines/arena.py', *models,
                                '--out', out, '--rubric', 'rubric.md', '--inputs', 'task.md', *extra, '--theme', 'white', '--pages', '1'],
                               cwd=root, env=dict(os.environ, XDG_CONFIG_HOME=tmp, IMAGE=str(root / 'image.webp'),
                                                  KUMU_HOME=tmp, KUMU_AUTHOR_NAME='example', KUMU_COPYRIGHT='private',
@@ -364,7 +370,9 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
     (root / 'reject').unlink()
     example = root / 'raw/2/response.json'
     data = json.loads(example.read_text())
-    data['pages'][0]['body'] = [{'type': 'row', 'items': [{'type': 'bars', 'caption': 'two\nlines'}]}]
+    card = {'type': 'card', 'shape': 'round-rectangle', 'text': '条件',
+            'accentBar': {'side': 'left', 'color': 'ACCENT'}}
+    data['pages'][0]['body'] = [{'type': 'row', 'items': [{'type': 'bars', 'caption': 'two\nlines'}, card]}]
     data['pages'][0]['areas'] = {'image': [{'type': 'stack', 'items': [
         {'type': 'table', 'backgroundColors': [[0, 2, 'ACCENT']]}]}]}
     example.write_text(json.dumps(data))
@@ -373,6 +381,7 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
     assert not (local / 'repair.json').exists()
     local_page = json.loads((local / '001.json').read_text())
     assert local_page['body'][0]['items'][0]['caption'] == 'two lines'
+    assert local_page['body'][0]['items'][1] == card
     assert local_page['areas']['image'][0]['items'] == [{'type': 'table'}]
     data['pages'][0]['title'] = 'invalid'
     example.write_text(json.dumps(data))
@@ -424,9 +433,18 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
     assert arena('interrupted', '--models', 'mock/one', 'mock/two', 'mock/one')
     assert json.loads((root / 'interrupted/result.json').read_text())['failed'] == ['3']
     (root / 'fail-third').unlink()
+    instructions = mode / 'agents/arena.md'
+    original = instructions.read_text()
+    instructions.write_text(original.replace('## executive\n', '## executive\nLead with the risk. '))
+    assert arena('incompatible', '--models', 'mock/one', 'mock/two', 'mock/one', '--retry-failed', 'interrupted')
+    assert not (root / 'incompatible').exists()
+    instructions.write_text(original)
     assert not arena('retried', '--models', 'mock/one', 'mock/two', 'mock/one', '--retry-failed', 'interrupted')
     assert not (root / 'retried/1').exists() and not (root / 'retried/2').exists()
     assert 'mock/one medium executive' in (root / 'retried/3/response.json').read_text()
+    for purpose, first in [('comparison', 'analytical'), ('article', 'editorial'), ('plan', 'visual')]:
+        assert not arena(purpose, '--parent-model', 'mock/one', '--purpose', purpose, '--no-self-review')
+        assert first in (root / purpose / '1/response.json').read_text()
     assert not arena('converged', '--parent-model', 'mock/one', '--purpose', 'explain', '--retry-on-convergence')
     for folder, strategy in [('1', 'narrative'), ('2', 'visual'), ('3', 'analytical'), ('retry', 'executive')]:
         assert strategy in (root / 'converged' / folder / 'response.json').read_text()
@@ -452,16 +470,31 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
         assert (root / folder / 'preview/1.webp').is_file()
 print('arena isolation and dropout handling OK')
 
+
+def kumu_file(path, kind, **fields):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({'apiVersion': 'slides/v1', 'kind': kind, **fields}, ensure_ascii=False))
+
+
+scan = script.with_name('scan.py')
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
-    (root / 'deck.json').write_text('{"pages":["cover.json","page.json"]}')
-    (root / 'cover.json').write_text('{"subtitle":"https://example.org/article"}')
-    cmd = [sys.executable, script.with_name('article.py'), root / 'deck.json', 'https://example.org/article']
+    kumu_file(root / 'deck.json', 'deck', name='t', pages=['cover.json', 'part/deck.json'])
+    kumu_file(root / 'part/deck.json', 'deck', name='t', pages=['page.json'])
+    kumu_file(root / 'cover.json', 'page', type='cover', title='t', subtitle='https://example.org/alias')
+    cmd = [sys.executable, scan, root / 'deck.json', '--article', 'https://example.org/article', 'https://example.org/alias']
     for citation, ok in [('https://example.org/article', False), ('前掲記事', False), ('https://example.org/other', True)]:
-        (root / 'page.json').write_text('{"citation":"' + citation + '"}')
-        assert (subprocess.run(cmd, capture_output=True).returncode == 0) == ok
-    (root / 'cover.json').write_text('{"speakerNotes":"https://example.org/article"}')
-    assert subprocess.run(cmd, capture_output=True).returncode
+        kumu_file(root / 'part/page.json', 'page', title='t', citation=citation)
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        assert (result.returncode == 0) == ok and (ok or 'p2 Move' in result.stderr), result.stderr
+    kumu_file(root / 'cover.json', 'page', type='cover', title='t', speakerNotes='https://example.org/article')
+    assert 'p1 Link' in subprocess.run(cmd, capture_output=True, text=True).stderr
+    assert subprocess.run([sys.executable, scan, root / 'deck.json'], capture_output=True).returncode == 2
+    kumu_file(root / 'part/page.json', 'page', title='t', speakerNotes='確認中', citation='前掲記事')
+    result = subprocess.run([*cmd, '--customer'], capture_output=True, text=True)
+    assert result.returncode == 1 and 'p2 Move' in result.stderr and 'p2 part/page.json　確認中' in result.stderr
+    kumu_file(root / 'part/deck.json', 'deck', name='t', pages=[])
+    assert 'kumu pages failed' in subprocess.run(cmd, capture_output=True, text=True).stderr
 print('article citations OK')
 
 with TemporaryDirectory() as tmp:
@@ -469,7 +502,9 @@ with TemporaryDirectory() as tmp:
     cmd = [sys.executable, script.with_name('tables.py'), viewer]
     table = {'kind': 'table'}
     group = {'kind': 'group', 'children': [table, table]}
-    pages = [{'nodes': [group]}, {'nodes': [{'kind': 'text', 'text': 'table'}]},
+    rounded = {'kind': 'shape', 'shapeType': 'ROUND_RECTANGLE', 'accentBar': {'left': False, 'width': 4.32}}
+    card = {'kind': 'group', 'children': [{'kind': 'group', 'children': [rounded]}, {'kind': 'text', 'text': 'table'}]}
+    pages = [{'nodes': [group]}, {'nodes': [card]},
              {'nodes': [table, group]}]
     data = json.dumps({'deck': {'format': 'kumu-scene/1', 'pages': pages}})
     viewer.write_text(f'<script type="application/json" id="kumu-data">{data}</script>')
@@ -504,18 +539,21 @@ print('final viewer selection OK')
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
-    (root / 'deck.json').write_text('{"name":"試験","pages":["表紙.json","page.json"]}')
-    (root / '表紙.json').write_text('{"title":"記載がない"}')
-    (root / 'page.json').write_text(json.dumps({'rows': [['不明', '確認\n中']], 'speakerNotes': 'とみられる'}))
-    cmd = [sys.executable, '-X', 'utf8', script.with_name('customer.py'), root / 'deck.json']
+    kumu_file(root / 'deck.json', 'deck', name='試験', pages=['表紙.json', 'page.json'])
+    kumu_file(root / '表紙.json', 'page', type='cover', title='記載がない')
+    kumu_file(root / 'page.json', 'page', title='t', body=[{'type': 'table', 'rows': [['不明', '確認\n中']]}],
+              speakerNotes='とみられる')
+    cmd = [sys.executable, '-X', 'utf8', scan, root / 'deck.json', '--customer']
     env = dict(os.environ, LC_ALL='C', PYTHONUTF8='0', PYTHONCOERCECLOCALE='0')
     env.pop('PYTHONIOENCODING', None)
     result = subprocess.run(cmd, capture_output=True, encoding='utf-8', env=env)
     assert result.returncode == 1 and 'p1 表紙.json　記載がない' in result.stderr
     assert 'p2 page.json　不明、確認中、とみられる' in result.stderr
-    (root / '表紙.json').write_text('{"title":"試験結果"}')
-    (root / 'page.json').write_text('{"rows":[["東倉庫の試験では現行2%"]]}')
-    subprocess.run(cmd, check=True)
+    result = subprocess.run([*cmd, '--article', 'https://example.org/article'], capture_output=True, encoding='utf-8', env=env)
+    assert result.returncode == 1 and result.stderr.splitlines()[:2] == ['p1 Link to the original on the cover', 'p1 表紙.json　記載がない']
+    kumu_file(root / '表紙.json', 'page', type='cover', title='試験結果', subtitle='https://example.org/article')
+    kumu_file(root / 'page.json', 'page', title='t', body=[{'type': 'table', 'rows': [['東倉庫の試験では現行2%']]}])
+    subprocess.run([*cmd, '--article', 'https://example.org/article'], check=True, env=env)
 
 with TemporaryDirectory() as tmp:
     trial = Path(tmp) / 'trial'
