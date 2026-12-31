@@ -1,5 +1,109 @@
 # 2026-12-23 検証記録
 
+## Shared skills across hosts (2026-12-31)
+
+Installed the local marketplace in isolated Codex and Claude Code homes with the Pi adapter omitted and Pi off PATH. Both installations and the unpacked npm archive contained 18 skills. All 39 files under `skills/` matched the checkout byte for byte. With all three agent CLIs off PATH, each copy passed the customer scan and identified page 2 as the only table in a two-page HTML deck. The packaging, catalog and pipeline tests passed.
+
+### Codex and Claude Code generation
+
+Tested the [fictional brief](brief.md) at `a71554f` with Kumu 0.11.4, medium effort and local HTML output. Both plugins loaded the same skills without the Pi adapter. Both runs explicitly disabled delegation, recorded self-checks and returned the full Brief, Evidence, Diagrams and Japanese guides before writing the outline. Neither started another agent CLI. The host logs were inspected separately from the Pi-specific trace checker.
+
+- Codex CLI 0.180.0, GPT-6.3 Astra, installed from the local marketplace. The author corrected an argument collision in its temporary deck builder and used cached Japanese fonts after a download failed. Lint reported no errors and 42 warnings, including 22 spacing and eight sentence-ending findings.
+- Claude Code 2.1.356, Claude Opus 5.5, loaded with `--plugin-dir`. Three shell requests were denied. The author completed the work with permitted commands and file edits. Lint reported no errors and six warnings about citation links, the missing cover and body line count.
+
+Inspected all eight WebPs and navigated both four-page HTML viewers in Chrome. Both showed the 6/200 result at the 3% limit, distinguished 7/200 as over the limit and kept company-wide rollout outside the decision. No visible clipping or overlap. All final images and both HTML files matched fresh exports byte for byte. These trials did not exercise native delegation or Google Slides output.
+
+### Native delegation in Codex and Claude Code
+
+Repeated the four-slide trial at `a71554f` with native delegation enabled. The brief required separate outline and production workers and left review routing to the skills. Checked per-worker tool results against complete skill files, removing line numbers from numbered reads. Both outline authors received Evidence, Diagrams and Japanese before writing the outline. Both production workers read the entry point, Design and the composition guide. In each run two outline reviewers and four rendered reviewers completed. Each rendered reviewer received four images. Only the source reviewer was observed consulting the underlying record during image review. The logs do not establish enforced filesystem isolation.
+
+- Codex CLI 0.180.0 completed nine child sessions using GPT-6.3 Astra. Authors, first reader and audience used medium, other reviewers used low. The production worker prepared the environment before outline approval and resumed for generation and fixes. The first editing launch hit a concurrency limit. Its replacement completed, and a fresh editor checked the revised images. Page 2 dropped the duplicate sentence while retaining the one-point change in the table. The first reader recorded an opening interpretation before requesting pages 2–4. Parts of the handoff text were unavailable, so exact prompt delivery could not be verified for every worker.
+- Claude Code 2.1.356 used Opus 5.5 with medium requested for the parent. Its plan claimed all workers used Opus. All ten Agent calls omitted the model, and all ten child traces showed Haiku 5.5. Child effort was unverified. A separate read-only trial explicitly selected Opus and confirmed Opus 5.5 in the child trace. The parent rejected the outline author's unsolicited recommendation. Review led to clearer threshold labels and a separate decision after a successful trial. The fix worker read Design and delivery instructions but no full principle file was observed. The parent read Reflection before production and recorded lessons after fixes without reopening it. The source reviewer received a renumbered excerpt, leaving sentence references on pages 2 and 3 inconsistent with the original punctuation.
+- Both Claude first-reader sessions requested the role guide and all four pages in one assistant response. Their final reports could not establish an opening-only observation. A separate turn-by-turn probe stopped after reading the guide. With the role text supplied inline and an explicit request to report the opening before continuing, another Haiku 5.5 worker returned its first impression before requesting page 2.
+
+All eight final WebPs and both HTML files matched fresh Kumu 0.11.4 exports. Inspected each image and navigated both viewers in Chrome. Codex used large images and the internal footer. Lint reported zero errors and 43 warnings for Codex and zero errors and 21 warnings for Claude Code. Local output only.
+
+### Repeating the delegated trial with the revised skills
+
+On December 31, repeated the [four-slide brief](brief.md) once per host, with the same local output, Kumu 0.11.4 and medium parent settings. The Codex and Claude Code requests still left the review flow and model selection to the plugin. Compared completed tool results against the guides per worker, including split reads. Checked the seven original sentences, including punctuation, in all three source copies.
+
+- Codex CLI 0.180.0 completed eight fresh delegations. All eight explicit GPT-6.3 Astra selections and effort settings matched execution records. The outline author recovered a truncated read before writing. The reader retrieved the complete reader instructions and page 1, sent its interpretation of the decision to the parent, then opened page 2. The parent retained the one-minute margin on page 3 to distinguish it from the three-minute improvement. No changes or rechecks followed image review. The parent opened Reflection after review. Lint reported nine warnings.
+- Claude Code 2.1.356 set `model=opus` on all 12 calls. All 12 completed on Opus 5.5. Child effort remained unverified. Both first readers received the reader instructions inline and recorded the limited scope of the decision after receiving page 1, before requesting page 2 in the same response. Both fix workers received the verification and claim-boundary principles before editing. The source recheck caught an interpretation presented as a direct equivalence on page 4. The second fix separated the quotation from the interpretation. The parent opened Reflection after inspecting the final image. Lint reported 50 warnings, including 35 for Japanese and Latin spacing. The flagged line wrapped inside its card.
+
+Claude Code forwarded excerpts of the shared worker instructions. Both outline reviewers were assigned sections 3 and 4, but their tool results also included the internal notes in sections 1, 2 and 5. Input separation was incomplete. The image-only reviewers opened only the assigned images. The parent took over rendering the first draft after the production worker's environment-prefixed commands were denied.
+
+Pi 1.10.0 used the checkout and its adapter with Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent and authors. The delegated checker passed with both `fix` and `fix2` required. Both fix workers obtained the verification principle. The second fix moved the unspecified application of the stop rule to the open questions on page 4. The adapter supplied all four images together. The reader explicitly marked the opening-only check unavailable in the initial review and both rechecks. Lint reported 58 warnings. Some temporary lint output went to `/tmp` outside the trial folder.
+
+Inspected 12 final WebPs and navigated all three HTML viewers in Chrome. All matched fresh Kumu exports byte for byte. All three decks showed the 3% boundary and excluded company-wide rollout. No lint errors or visible clipping. Local output only. These single runs show observed behavior, not guaranteed compliance across hosts.
+
+### Separate outline inputs (2026-12-31)
+
+Repeated the delegated Pi 1.10.0 trial with Opus 5.5 at medium and Kumu 0.11.4 after separating the request from the proposed pages. The parent extracted the four proposed pages, including their supporting quotations, without the work log or internal checklist. It passed the request and original record separately via `--request` and `--sources`. The pipeline test checks the exact attachments per role. The two outline reviewers, four image reviewers and two rechecks returned reports. The parent flagged a missing read by the first fix worker, but the shell result contained all four principles. Check shell output as well as individual file reads before repeating work.
+
+The delegated trace check passed with `fix`, `fix2` and `fix3` required. Inspected all four final images and the HTML viewer in Chrome. The 3% limit and the distinction between the trial and rollout were visible. Fresh exports matched byte for byte. Lint reported 22 warnings and no errors. The excerpt change has not been retested on the two native hosts.
+
+### Pi generation
+
+Used Pi 1.10.0 with Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium), Kumu 0.11.4 and the [fictional brief](brief.md). These trials targeted local HTML.
+
+The first direct run recorded self-checks and no independent reviews. All four WebPs matched a fresh render and all four pages displayed in Chrome. Lint reported 26 warnings and no errors. The trace check failed at `reflect`. A shell loop returned the complete guide before drafting, with no separate read after fixes. Added explicit read timing to the verification recipe and left the checker unchanged.
+
+Repeated the direct run from the unpacked archive. The checker passed. The parent used no adapter or other agent program and identified both review stages as self-checks. Inspected all four WebPs and all four pages in Chrome. The chart distinguished counts from rates, and the table separated the observed 6/200 from the hypothetical 7/200. The revised images matched a fresh render byte for byte. Lint reported six warnings (citation links, size steps and accent use) and no errors.
+
+With the checkout's Pi adapter explicitly selected, the delegated checker passed with both `fix` and `fix2` required in addition to outline and production. The two outline reviews, four rendered reviews and reader and source rechecks returned separate reports. The adapter reported Opus 5.5 at low for plan, sources and trim, and medium for reader and audience. Page 2 now labels the bars as counts and shows rates in parentheses. Page 4 identifies the trial lead separately from the unspecified decision maker. Inspected all four WebPs and navigated all pages in Chrome. Lint reported 19 warnings and no errors. The two predicted line overflows on page 4 wrapped within the cards. In both the packaged and delegated trials, the final WebPs and HTML matched fresh exports byte for byte.
+
+## Review selection at handoff (2026-12-31)
+
+Repeated the new slide and linked typo trials with Pi 1.10.0, Claude Opus 5.5 (medium) and Kumu 0.11.4 after clarifying the handoff rules. The new slide completed two outline reviews, four rendered reviews and a reader recheck. Inspected the revised WebP and Chrome output. The proposal remained distinct from the measured result. The statement that no trial results exist goes beyond the supplied record, which only describes a proposal.
+
+For the typo, Pi chose whether to request independent review. It read both playbooks, skipped reviewer calls, restored the linked source byte for byte and recorded file access and plan checks as prerequisites for retry. The corrected title appeared in Chrome. External calls to Google were prohibited in this trial.
+
+## Minor edits and delivery checks (2026-12-31)
+
+Used Pi 1.10.0 with Claude Opus 5.5 (medium) and Kumu 0.11.4. For a local typo correction on a linked copy with access checks unavailable and external calls prohibited, Pi read both revision and delivery instructions. It skipped independent review, restored the original JSON files byte for byte and recorded the sharing and plan checks needed before retrying. No Google write was attempted. The corrected title displayed in Chrome.
+
+A new one-slide local deck with the same model and effort completed two outline reviews, four rendered reviews and a source recheck. The revised WebP and Chrome viewer showed both rounded cards and distinguished the measured result from the proposal.
+
+## Rounded card accents in Kumu 0.11.4 (2026-12-31)
+
+[Kumu 0.11.4](https://github.com/mats16/kumu/releases/tag/v0.11.4) draws a previously ignored combination of `shape` and `accentBar`. Checked the installed CLI's bundled component reference and `kumu schema slides --brief` against the [upstream change](https://github.com/mats16/kumu/pull/242).
+
+- Rendered four cards together and inspected both WebP and the local HTML in Chrome. Left and top strips followed the rounded corners. Omitting the shape gave square corners. Only the pill dropped its strip with a warning. The viewer still used `kumu-scene/1`. The table locator correctly reported page 2 alone.
+- Compared `kumu requests` with and without the two rounded strips. Each added 18 objects to its group in this local example.
+- Supplied two fixed candidate responses through a Pi stand-in to Arena with the real CLI. The prompts included the shared card guidance and current schema. Correcting a zero-based table highlight preserved both rounded cards and their strips. Both candidates rendered successfully.
+
+Created a new four-slide deck from the [fictional brief](brief.md), requesting both left and top accents on rounded cards. Used Pi 1.10.0 with Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent and the outline, production, revision and export workers. The producer read the updated composition guide. The two outline reviews, four rendered reviews and one reader recheck completed. The delegated checker passed with fix and final required.
+
+All four large WebPs matched a fresh render byte for byte. The final HTML scene matched a fresh export. Inspected every rendered page and navigated all four pages in Chrome. The four left and two top strips followed the curves without visible clipping or overlap. The table locator found pages 1 and 4. Lint reported zero errors and 43 warnings, including 29 Japanese spacing findings, three text fit estimates and one accent overuse warning.
+
+### Google Slides verification
+
+Exported a copy of the four-slide deck with `kumu new` to a private My Drive location. The isolated home lacked a copyright setting, so the first attempt stopped before creation. Set `KUMU_COPYRIGHT` to 「検証用資料（架空の試験）」 for this test only. The new presentation was unshared. Inspected all four 1600×900 Google thumbnails. All six strips followed the corners. The tables on pages 1 and 4 and the wrapped bullet on page 4 showed no clipping or overlap. With the same footer, `kumu plan` kept all four pages with no pending changes. No update was applied.
+
+## Host-specific execution and shared guidance (2026-12-31)
+
+Used Pi 1.10.0, Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) and Kumu 0.11.4. Parent and hands-on workers used medium. The Pi review runner reported low for plan, sources and trim, medium for reader and audience. Each review had a separate context. The review commands record the selected model and effort, without provider-side usage traces.
+
+### Local checks
+
+- A four-page Kumu example had one typo introduced on page 4. Pi delegated a fix, skipped independent review, and exported a local viewer. Every JSON file matched the unmodified example byte for byte. Chrome reached all four pages and displayed the corrected cell.
+- The combined scan reported the original citation and an internal note on page 2 inside a nested deck. The flat scan still detected split Japanese text and notes under a non-UTF-8 locale. The pipeline suite also checked review inputs, missing roles, failed calls, anonymous judging, changed retry instructions and delegated reads.
+
+### Arena
+
+Used two independent medium runs of the same model for one decision slide, then a separate medium judge of the same model with anonymous images. The question, comparison inputs and rubric were fixed before generation. This tests process isolation, not diversity across model families.
+
+Both initial self-reviews returned several observations for one slide. The runner rejected them. After specifying one entry per slide, replaying both saved drafts succeeded. A separate fresh run returned a dummy second page in one slot. The runner rejected it. Retrying that slot alone repaired unsupported lead markup, rendered the slide and allowed both candidates to be judged. The final instructions specify the length of both arrays. A fresh two-candidate run completed generation, self-review and judging without retries. In both drafts a band covered part of the body. The revised images exposed the hidden details. The judge recommended the table for direct comparison. The chart still had small labels. No candidate was inserted into the separate four-slide trial.
+
+### Four-slide trials
+
+Ran the same [fictional brief](brief.md) from scratch with a combined research and outline worker and a separate producer. Used isolated project and Kumu directories, the standard review budget and local HTML output. No Google export. Elapsed time covers the parent session start through the final parent log write, including children. The trials overlapped and differed in layout and revision work. One run per version cannot establish a speed change or a failure rate.
+
+- Baseline `3cba429` took 14m18s with two revision workers and eight reviews. The delegated checker passed. Lint returned 13 warnings and no errors. Inspected all four Chrome pages.
+- The first revised run took 16m38s with two revision workers and seven reviews. Reviewers flagged the hypothetical five-error example as easy to mistake for an observation. The revision removed it. The reader distinguished the recorded six errors in 200 from the hypothetical seven. The four WebPs matched fresh renders and Chrome displayed the four-page HTML without clipping. Lint returned 61 warnings, including 29 spacing warnings and 15 size-step warnings, with no errors. The delegated checker confirmed the authors' reads but failed on a missing `deliver.md` call. Added the handoff link to the entry point's completion step and the first rendered review.
+- The final run took 9m42s with one revision worker and seven independent reviews (two outline checks, four rendered checks and a reader recheck). The unchanged delegated checker passed with the fix worker required. Before the rendered reviews, the parent read the complete updated delivery playbook. The producer also opened the shared composition guidance. Page 3 limits the observed increase to one trial of 200 returns and separates six recorded errors from a hypothetical seventh.
+- All four final WebPs matched fresh renders byte for byte. Inspected the renders and all four pages in the local Chrome viewer. The page 4 quotation wrapped within its box. No clipping or overlap was visible. Lint reported zero errors and 13 warnings with no suppressions. These covered title size, estimated fit, spacing, type scale, missing source links, no separate cover and an open question about stopping the trial. The supplied record has no URL and does not specify when or by whom to stop.
+
 ## Fresh run with advisory lint warnings throughout (2026-12-25)
 
 Repeated the [same brief](brief.md) in an empty directory with the previous prompt and Kumu 0.11.3. Pi ran Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium) for the parent, combined research and outline worker, producer and four revision workers. The ten independent reviews comprised two outline checks, four rendered draft checks and a four-role recheck. Plan, sources and trim used low effort. Reader and audience used medium. The parent checked the final wording and layout edits after re-review.

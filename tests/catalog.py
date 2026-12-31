@@ -13,10 +13,18 @@ process = {"produce.md", "revise.md", "deliver.md"}
 assert principles and process <= {book.name for book in books}
 for source in skills.rglob("*"):
     if source.is_file() and source.suffix in {".py", ".md"}:
-        assert not re.search(r"recipes?\b|レシピ|per_material", source.read_text(), re.I), source
-for source in skills.rglob("*.md"):
-    for target in re.findall(r"\]\(([^)]+\.md)\)", source.read_text()):
-        assert (source.parent / target).is_file(), (source, target)
+        content = source.read_text()
+        assert not re.search(r"recipes?\b|レシピ|per_material", content, re.I), source
+        assert not re.search(r"\b(pi|codex|claude code)\b|/skill:|adapters/", content, re.I), source
+for folder in (skills, root / "adapters"):
+    for source in folder.rglob("*.md"):
+        for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", source.read_text()):
+            if "://" in target:
+                continue
+            path = (source.parent / target).resolve()
+            assert path.is_file(), (source, target)
+            if folder == skills:
+                assert skills in path.parents, (source, target)
 for index in (root / "README.md", mode / "SKILL.md"):
     links = {(index.parent / path).resolve() for path in re.findall(r"\]\(([^)]+\.md)\)", index.read_text()) if "://" not in path}
     required = principles | books | {mode / 'models.md', mode / 'pipelines/arena.md', skills / 'setup-mstack/SKILL.md'}

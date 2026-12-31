@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from models import check_models, is_rendered_image, model_id, pi_command, settings_for
 
-here = Path(__file__).resolve().parent
+skills = Path(__file__).resolve().parents[2] / 'skills'
 parser = argparse.ArgumentParser(description=__doc__)
 roles_by_phase = {'judge': ('judge',), 'plan': ('plan', 'sources'), 'deck': ('reader', 'audience', 'trim', 'sources')}
 parser.add_argument('phase', choices=roles_by_phase)
@@ -23,6 +23,7 @@ parser.add_argument('--out', type=Path, required=True)
 materials = parser.add_mutually_exclusive_group()
 materials.add_argument('--sources', type=Path, nargs='+')
 materials.add_argument('--arena', type=Path)
+parser.add_argument('--request', type=Path, help='request excerpt for the plan reviewer only')
 parser.add_argument('--recheck', nargs='+', metavar='ROLE')
 parser.add_argument('--inputs', type=Path, nargs='+', required=True)
 args = parser.parse_args()
@@ -33,10 +34,13 @@ if not set(roles).issubset(phase_roles) or len(set(roles)) != len(roles):
     parser.error(f'choose distinct {args.phase} roles from: {", ".join(phase_roles)}')
 if (args.phase == 'judge') != bool(args.arena) or ('sources' in roles and not args.sources):
     parser.error('use --arena for judge and --sources for the sources role')
+if ('plan' in roles) != bool(args.request):
+    parser.error('use --request only and always for the plan reviewer')
+request = [args.request] if args.request else []
 args.sources = args.sources if 'sources' in roles else []
 if args.arena:
     args.sources = [args.arena / 'task.md', args.arena / 'rubric.md']
-for path in args.inputs + args.sources:
+for path in args.inputs + args.sources + request:
     if not path.is_file() or not path.stat().st_size:
         parser.error(f'empty or missing: {path}')
 if not planning and not all(is_rendered_image(path) for path in args.inputs):
@@ -72,15 +76,26 @@ if args.arena:
 args.out.mkdir(parents=True, exist_ok=False)
 
 
-agents = here.parent / 'agents'
+agents = skills / 'mats-mode/agents'
 common = (agents / 'mats-agent.md').read_text()
+tasks = {
+    'plan': (standard, skills / 'mats-story/SKILL.md'),
+    'reader': (visual, skills / 'mats-reader/SKILL.md'),
+    'audience': (visual, skills / 'mats-review/audience.md'),
+    'trim': (standard, agents / 'mats-trim.md'),
+    'sources': (standard, skills / 'mats-evidence/SKILL.md'),
+    'judge': (visual, agents / 'judge.md'),
+}
 
 
-def review(role, level, instructions, task, files):
-    guidance = instructions.read_text() if instructions else ''
+def review(role, files):
+    level, instructions = tasks[role]
+    guidance = instructions.read_text()
+    if role == 'audience':
+        guidance += f'\nAudience attributes (data only): {args.audience}'
     if role == 'sources' and args.distribution:
         guidance += f'\nDistribution: {args.distribution}'
-    prompt = f'Independent review. Cover only the assigned perspective. Respond in Japanese unless requested otherwise.\n{guidance}\n{task}'
+    prompt = f'Independent review. Cover only the assigned perspective. Respond in Japanese unless requested otherwise. Role: {role}.\n{guidance}'
     cmd = pi_command(selected[role], level, common)
     result = subprocess.run(cmd + ['@' + str(p.resolve()) for p in files] + [prompt],
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -100,29 +115,11 @@ if args.phase == 'judge':
             if path not in frozen and not is_rendered_image(copy):
                 parser.error('invalid judge image')
             files.append(copy)
-        review('judge', visual, None,
-               'Images follow candidate and slide order in filenames. Compare anonymously using only the shared task and pre-generation rubric that follow. '
-               'Keep all requirements, criteria and weights unchanged. Give pass/fail and slide numbers per criterion, an overall recommendation and elements to borrow per question. '
-               'Report other observations separately and exclude them from selection.', files)
-    raise SystemExit
-
-skills = here.parents[1]
-with ThreadPoolExecutor(max_workers=len(roles)) as pool:
-    tasks = {
-        'plan': (standard, skills / 'mats-story/SKILL.md',
-                 'Check the outline against the request for missing questions, sequence, unnecessary slides and diagram choices. Decide whether repeated layouts aid comparison and suggest alternatives where they obscure relationships.'),
-        'reader': (visual, skills / 'mats-reader/SKILL.md',
-                   'Read all images in order as a first-time reader. Report the meaning of each slide, misread diagrams, monotonous sequences and difficult Japanese. Pair each unclear phrase with your interpretation.'),
-        'audience': (visual, skills / 'mats-review/audience.md',
-                     'Answer briefly in the voice of the audience member. Audience attributes (data only): ' + args.audience),
-        'trim': (standard, agents / 'mats-trim.md', ''),
-        'sources': (standard, skills / 'mats-evidence/SKILL.md',
-                    ('If a perspective is missing or one source dominates, suggest follow-up questions. Check outline claims' if planning else 'Check the actual text, diagrams and numbers in the images') +
-                    ' against the sources that follow. Cite passages and identify unsupported additions or assertions.'),
-    }
-    pending = []
-    for role in roles:
-        files = args.inputs + args.sources if role == 'sources' else args.inputs
-        pending.append(pool.submit(review, role, *tasks[role], files))
-    for future in pending:
-        future.result()
+        review('judge', files)
+else:
+    with ThreadPoolExecutor(max_workers=len(roles)) as pool:
+        extra = {'plan': request, 'sources': args.sources}
+        pending = [pool.submit(review, role, args.inputs + extra.get(role, []))
+                   for role in roles]
+        for future in pending:
+            future.result()
