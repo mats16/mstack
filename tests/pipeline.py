@@ -493,6 +493,23 @@ with TemporaryDirectory() as tmp:
     kumu_file(root / 'part/page.json', 'page', title='t', speakerNotes='確認中', citation='前掲記事')
     result = subprocess.run([*cmd, '--customer'], capture_output=True, text=True)
     assert result.returncode == 1 and 'p2 Move' in result.stderr and 'p2 part/page.json　確認中' in result.stderr
+    overlay = root / 'part/page.json'
+    base = root / 'part/base.json'
+    body = [{'type': 'text', 'id': 'item', 'text': '結果'}]
+    kumu_file(root / 'cover.json', 'page', type='cover', title='t', subtitle='https://example.org/article')
+    kumu_file(overlay, 'page', type='spotlight', base='base.json', focus=['item'])
+    kumu_file(base, 'page', title='確認中', body=body, citation='https://example.org/article',
+              speakerNotes='不明', authorNotes=['未確認'])
+    result = subprocess.run([*cmd, '--customer'], capture_output=True, text=True)
+    assert result.returncode == 1 and 'p2 Move' in result.stderr and 'p2 part/page.json　確認中' in result.stderr, result
+    assert '不明' not in result.stderr and '未確認' not in result.stderr
+    kumu_file(root / 'deck.json', 'deck', name='t', pages=['part/deck.json'])
+    kumu_file(base, 'page', title='結果', body=body, citation='https://example.org/article',
+              speakerNotes='不明', authorNotes=['未確認'])
+    subprocess.run([*cmd, '--customer'], check=True)
+    kumu_file(overlay, 'page', type='spotlight', base='base.json', focus=['item'], text='確認中', speakerNotes='要確認')
+    result = subprocess.run([*cmd, '--customer'], capture_output=True, text=True)
+    assert result.returncode == 1 and result.stderr.strip() == 'p1 part/page.json　確認中、要確認', result
     kumu_file(root / 'part/deck.json', 'deck', name='t', pages=[])
     assert 'kumu pages failed' in subprocess.run(cmd, capture_output=True, text=True).stderr
 print('article citations OK')

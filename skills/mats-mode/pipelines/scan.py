@@ -25,7 +25,15 @@ pattern = re.compile(r'記載(?:が|は)?(?:ない|なし|ありません|され
 issues = []
 for entry in pages:
     number, name = entry['page'], entry['file']
-    page = json.loads((root / name).read_bytes())
+    path = root / name
+    page = json.loads(path.read_bytes())
+    if page.get('type') == 'spotlight':
+        # Kumu validates a single base page or element and replaces its notes.
+        base = json.loads((path.parent / page['base']).read_bytes())
+        for key in ('speakerNotes', 'authorNotes', 'suppress'):
+            base.pop(key, None)
+        page = {**base, 'overlay': page.get('text', ''), 'speakerNotes': page.get('speakerNotes'),
+                'authorNotes': page.get('authorNotes')}
     if args.article and number == 1:
         cover = {key: value for key, value in page.items() if key not in ('speakerNotes', 'authorNotes', 'factIds')}
         if not any(url in json.dumps(cover, ensure_ascii=False) for url in args.article):

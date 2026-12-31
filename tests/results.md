@@ -1,5 +1,11 @@
 # 2026-12-23 検証記録
 
+## Review selection at handoff (2026-12-31)
+
+Repeated the new slide and linked typo trials with Pi 1.10.0, Claude Opus 5.5 (medium) and Kumu 0.11.4 after clarifying the handoff rules. The new slide completed two outline reviews, four rendered reviews and a reader recheck. Inspected the revised WebP and Chrome output. The proposal remained distinct from the measured result. The statement that no trial results exist goes beyond the supplied record, which only describes a proposal.
+
+For the typo, Pi chose whether to request independent review. It read both playbooks, skipped reviewer calls, restored the linked source byte for byte and recorded file access and plan checks as prerequisites for retry. The corrected title appeared in Chrome. External calls to Google were prohibited in this trial.
+
 ## Minor edits and delivery checks (2026-12-31)
 
 Used Pi 1.10.0 with Claude Opus 5.5 (medium) and Kumu 0.11.4. For a local typo correction on a linked copy with access checks unavailable and external calls prohibited, Pi read both revision and delivery instructions. It skipped independent review, restored the original JSON files byte for byte and recorded the sharing and plan checks needed before retrying. No Google write was attempted. The corrected title displayed in Chrome.
