@@ -1,5 +1,17 @@
 # 2026-12-23 検証記録
 
+## Shared skills across hosts (2026-12-31)
+
+Installed the local marketplace in isolated Codex and Claude Code homes with the Pi adapter omitted and Pi off PATH. Both installations and the unpacked npm archive contained 18 skills. All 39 files under `skills/` matched the checkout byte for byte. With all three agent CLIs off PATH, each copy passed the customer scan and identified page 2 as the only table in a two-page HTML deck. The packaging, catalog and pipeline tests passed.
+
+For real generation, used Pi 1.10.0 with Claude Opus 5.5 (`isaac/system.ai.claude-opus-5-5`, medium), Kumu 0.11.4 and the [fictional brief](brief.md). These trials targeted local HTML. Codex and Claude Code checks covered installation and the two Python tools only.
+
+The first direct run recorded self-checks and no independent reviews. All four WebPs matched a fresh render and all four pages displayed in Chrome. Lint reported 26 warnings and no errors. The trace check failed at `reflect`. A shell loop returned the complete guide before drafting, with no separate read after fixes. Added explicit read timing to the verification recipe and left the checker unchanged.
+
+Repeated the direct run from the unpacked archive. The checker passed. The parent used no adapter or other agent program and identified both review stages as self-checks. Inspected all four WebPs and all four pages in Chrome. The chart distinguished counts from rates, and the table separated the observed 6/200 from the hypothetical 7/200. The revised images matched a fresh render byte for byte. Lint reported six warnings (citation links, size steps and accent use) and no errors.
+
+With the checkout's Pi adapter explicitly selected, the delegated checker passed with both `fix` and `fix2` required in addition to outline and production. The two outline reviews, four rendered reviews and reader and source rechecks returned separate reports. The adapter reported Opus 5.5 at low for plan, sources and trim, and medium for reader and audience. Page 2 now labels the bars as counts and shows rates in parentheses. Page 4 identifies the trial lead separately from the unspecified decision maker. Inspected all four WebPs and navigated all pages in Chrome. Lint reported 19 warnings and no errors. The two predicted line overflows on page 4 wrapped within the cards. In both the packaged and delegated trials, the final WebPs and HTML matched fresh exports byte for byte.
+
 ## Review selection at handoff (2026-12-31)
 
 Repeated the new slide and linked typo trials with Pi 1.10.0, Claude Opus 5.5 (medium) and Kumu 0.11.4 after clarifying the handoff rules. The new slide completed two outline reviews, four rendered reviews and a reader recheck. Inspected the revised WebP and Chrome output. The proposal remained distinct from the measured result. The statement that no trial results exist goes beyond the supplied record, which only describes a proposal.

@@ -12,8 +12,10 @@ from unittest import TestCase
 
 from check import DELEGATED_ROLES, OUTLINE_SKILLS, check_tool_timing, final_viewer, trial_events, trial_outputs, worker_launches
 
-script = Path(__file__).resolve().parents[1] / 'skills/mats-mode/pipelines/review.py'
-for example in (script.parent.parent / 'harness/pi.md').read_text().splitlines():
+repo = Path(__file__).resolve().parents[1]
+pipelines = repo / 'skills/mats-mode/pipelines'
+adapter = repo / 'adapters/pi'
+for example in (adapter / 'README.md').read_text().splitlines():
     if 'review.py' in example and '--sources ' in example:
         assert '--distribution ' in example, example
 
@@ -42,7 +44,7 @@ exit 0
             materials.extend(['--arena', 'arena'])
         elif with_sources:
             materials.extend(['--sources', *sources])
-        result = subprocess.run([sys.executable, script, phase, flag, model, '--out', out,
+        result = subprocess.run([sys.executable, adapter / 'review.py', phase, flag, model, '--out', out,
                                '--inputs', *files, *materials], cwd=root,
                               env=dict(os.environ, XDG_CONFIG_HOME=tmp, PATH=tmp + os.pathsep + os.environ['PATH']),
                               capture_output=True, text=True)
@@ -260,11 +262,11 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
     for tool in ['pi', 'kumu']:
         (root / tool).chmod(0o700)
 
-    skills = shutil.copytree(script.parents[2], root / 'skills')
-    mode = skills / 'mats-mode'
+    mode = shutil.copytree(repo / 'skills', root / 'skills') / 'mats-mode'
+    runner = shutil.copytree(adapter, root / 'adapters/pi') / 'arena.py'
 
     def arena(out, *models, extra=()):
-        result = subprocess.run([sys.executable, mode / 'pipelines/arena.py', *models,
+        result = subprocess.run([sys.executable, runner, *models,
                                '--out', out, '--rubric', 'rubric.md', '--inputs', 'task.md', *extra, '--theme', 'white', '--pages', '1'],
                               cwd=root, env=dict(os.environ, XDG_CONFIG_HOME=tmp, IMAGE=str(root / 'image.webp'),
                                                  KUMU_HOME=tmp, KUMU_AUTHOR_NAME='example', KUMU_COPYRIGHT='private',
@@ -476,7 +478,7 @@ def kumu_file(path, kind, **fields):
     path.write_text(json.dumps({'apiVersion': 'slides/v1', 'kind': kind, **fields}, ensure_ascii=False))
 
 
-scan = script.with_name('scan.py')
+scan = pipelines / 'scan.py'
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
     kumu_file(root / 'deck.json', 'deck', name='t', pages=['cover.json', 'part/deck.json'])
@@ -503,6 +505,19 @@ with TemporaryDirectory() as tmp:
     result = subprocess.run([*cmd, '--customer'], capture_output=True, text=True)
     assert result.returncode == 1 and 'p2 Move' in result.stderr and 'p2 part/page.json　確認中' in result.stderr, result
     assert '不明' not in result.stderr and '未確認' not in result.stderr
+    target = root / 'overlays/spot.json'
+    target.parent.mkdir()
+    overlay.rename(target)
+    overlay.symlink_to(target)
+    result = subprocess.run([*cmd, '--customer'], capture_output=True, text=True)
+    assert result.returncode == 1 and 'p2 Move' in result.stderr and 'p2 overlays/spot.json　確認中' in result.stderr, result
+    kumu_file(target.parent / 'base.json', 'page', title='結果', body=body)
+    kumu_file(root / 'deck.json', 'deck', name='t', pages=['cover.json', 'overlays/spot.json', 'part/deck.json'])
+    result = subprocess.run([*cmd, '--customer'], capture_output=True, text=True)
+    assert result.returncode == 1 and 'p3 Move' in result.stderr and 'p3 overlays/spot.json　確認中' in result.stderr, result
+    assert 'p2 ' not in result.stderr
+    overlay.unlink()
+    target.rename(overlay)
     kumu_file(root / 'deck.json', 'deck', name='t', pages=['part/deck.json'])
     kumu_file(base, 'page', title='結果', body=body, citation='https://example.org/article',
               speakerNotes='不明', authorNotes=['未確認'])
@@ -516,7 +531,7 @@ print('article citations OK')
 
 with TemporaryDirectory() as tmp:
     viewer = Path(tmp) / 'index.html'
-    cmd = [sys.executable, script.with_name('tables.py'), viewer]
+    cmd = [sys.executable, pipelines / 'tables.py', viewer]
     table = {'kind': 'table'}
     group = {'kind': 'group', 'children': [table, table]}
     rounded = {'kind': 'shape', 'shapeType': 'ROUND_RECTANGLE', 'accentBar': {'left': False, 'width': 4.32}}
@@ -593,7 +608,7 @@ with TemporaryDirectory() as tmp:
         check_tool_timing(operation('bash', {'command': 'dwebp p.webp -o p.png; sleep 1; ls p.png'}) + image)
 
     def read_skill(name):
-        path = script.parents[2] / name / 'SKILL.md'
+        path = repo / 'skills' / name / 'SKILL.md'
         return operation('read', {'path': str(path)}, path.read_text())
 
     def save_trace(path, events, time, cwd=trial):

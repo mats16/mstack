@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 from models import check_models, is_rendered_image, model_id, pi_command, settings_for
 
-mode = Path(__file__).resolve().parents[1]
+mode = Path(__file__).resolve().parents[2] / 'skills/mats-mode'
 instructions = (mode / 'agents/arena.md').read_text()
 sections = dict(part.strip().split('\n', 1) for part in instructions.split('\n## ')[1:])
 composition = (mode.parent / 'mats-design/composition.md').read_text()

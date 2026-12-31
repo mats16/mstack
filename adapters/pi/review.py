@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from models import check_models, is_rendered_image, model_id, pi_command, settings_for
 
-here = Path(__file__).resolve().parent
+skills = Path(__file__).resolve().parents[2] / 'skills'
 parser = argparse.ArgumentParser(description=__doc__)
 roles_by_phase = {'judge': ('judge',), 'plan': ('plan', 'sources'), 'deck': ('reader', 'audience', 'trim', 'sources')}
 parser.add_argument('phase', choices=roles_by_phase)
@@ -72,9 +72,8 @@ if args.arena:
 args.out.mkdir(parents=True, exist_ok=False)
 
 
-agents = here.parent / 'agents'
+agents = skills / 'mats-mode/agents'
 common = (agents / 'mats-agent.md').read_text()
-skills = here.parents[1]
 tasks = {
     'plan': (standard, skills / 'mats-story/SKILL.md'),
     'reader': (visual, skills / 'mats-reader/SKILL.md'),

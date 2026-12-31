@@ -20,4 +20,6 @@ For slide production and fixes, ask for a readable render and resolution of lint
 
 ## Execution
 
-Before dispatch, open the instructions for [Pi](harness/pi.md) (including Pi trial logging) or [Codex and Claude Code](harness/native.md). Report which roles actually finished. The parent verifies the artifacts before accepting the work.
+Use the current session’s available delegation mechanism and [role settings](models.md). Do not assume another agent program is installed or start one unless explicitly selected. If delegation is unavailable or prohibited, the parent performs the permitted tasks directly and records which roles were self-checked. If only the parent can access a source, pass only permitted excerpts and their origins.
+
+Independent reviewers must have a fresh context with no inherited conversation and access only to the assigned inputs. Disable tools or restrict access to those inputs. If isolation or a required capability is unavailable, report the affected review as unavailable. Never count a self-check as an independent review. Wait for actual completion, verify each result and report which roles finished.

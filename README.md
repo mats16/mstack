@@ -1,6 +1,6 @@
 # mstack
 
-A skill set for creating Japanese proposals, explanations, comparison reports, and plans with Codex, Claude Code, and Pi. Launch it from the project folder you are working in. Slide production and output use the Kumu CLI (verified with 0.11.4).
+A skill set for creating Japanese proposals, explanations, comparison reports, and plans in any agent environment that can read the skills and use the tools needed for the task. Start with [mats-mode](skills/mats-mode/SKILL.md) in your project folder. Slide production and output use the Kumu CLI (verified with 0.11.4).
 
 ## Installation
 
@@ -34,33 +34,36 @@ In a new session, or after `/reload`, specify `/skill:mats-mode`. The package is
 
 From the repository root, install with `codex plugin marketplace add "$PWD"` followed by `codex plugin add mstack@mstack` for Codex, `claude plugin marketplace add "$PWD"` followed by `claude plugin install mstack@mstack --scope user` for Claude Code, and `pi install "$PWD"` for Pi. If a marketplace with the same name is already registered, remove that registration first. Do not register both the GitHub version and the local version.
 
-All of these load the same `skills/`. Installation does not automatically install or change the Kumu CLI, Pi, or model settings. Use the [native delegation guide](skills/mats-mode/harness/native.md) in Codex and Claude Code. In [Pi](skills/mats-mode/harness/pi.md), Python 3 runs isolated reviews and [Arena](skills/mats-mode/harness/pi-arena.md). The article and customer scans use Python 3 and `kumu pages` on every host. Replace `article.py DECK URL` with `scan.py DECK --article URL` and `customer.py DECK` with `scan.py DECK --customer`. You can combine both flags. The optional table locator uses Python 3.
+## Using the shared skills
 
-In Pi, you can also load the skills once without registering the package.
+All three installations load the same `skills/`. For another environment, make that directory available and ask the agent to follow `skills/mats-mode/SKILL.md`. No other agent CLI, plugin or model configuration is required. Use Kumu for slides. The article and customer scans use Python 3 and `kumu pages`. The optional table locator also uses Python 3.
 
-```sh
-pi --skill ~/Projects/mstack/skills --model isaac/system.ai.claude-opus-5-5 --thinking medium
-```
+Use the session's own delegation tools if available. Without them the parent can still do the work and report self-checks. Independent review requires a fresh context with restricted inputs. The [worker guide](skills/mats-mode/worker.md) describes the boundaries.
 
-For example, ask Pi like this.
+### Upgrading
 
-> /skill:mats-mode このメールを起点に、案内に使える既存資料と導入時の注意点を調べて。調査のみ。
+- Replace `article.py DECK URL` with `scan.py DECK --article URL` and `customer.py DECK` with `scan.py DECK --customer`. You can combine the flags.
+- If you invoked the Pi runners directly, use [adapters/pi](adapters/pi/README.md) from a repository checkout. Set the runner directory to `$root/adapters/pi` for `review.py` and `arena.py`. This optional adapter is outside the distributed skills. Select it explicitly to run isolated Pi processes. Ordinary requests do not start another CLI automatically.
+
+## Examples
+
+Invoke `mats-mode` using your environment's syntax, then give the request.
+
+> このメールを起点に、案内に使える既存資料と導入時の注意点を調べて。調査のみ。
 
 Starting from the specified email or chat, it traces back to the originals and, depending on the goal, searches Enterprise Search, Slack, public documents, and similar cases in technical blogs. If you specify a scope such as 「添付だけ」 or 「公開情報だけ」, it stays within that scope.
 
-> /skill:mats-mode 試験記録.md をもとに、部長会で次の試験を承認するか決めるための資料を4枚で作って。社内用。
+> 試験記録.md をもとに、部長会で次の試験を承認するか決めるための資料を4枚で作って。社内用。
 
 During production, slides are checked with locally rendered images, and the finished version is delivered as a Google Slides URL. If you want a different format, specify it. If you specify 「ローカルで完成まで」, nothing is sent to Google, and by default the result is delivered as HTML.
 
 When reopening an older deck with [Kumu 0.11.4](https://github.com/mats16/kumu/releases/tag/v0.11.4), re-render cards that specify both `"shape":"round-rectangle"` and `accentBar`. The strip now follows the corners. Check for duplicate strips if the deck used a separate shape as a workaround. See [Slide composition](skills/mats-design/composition.md).
 
-> /skill:mats-mode 同じ資料の判定ページを Arena で3案競わせて、他案の良い部分も採用版に取り込んで。
+> 同じ資料の判定ページを Arena で3案競わせて、他案の良い部分も採用版に取り込んで。
 
-[Arena](skills/mats-mode/pipelines/arena.md) has candidates compete on a specified page, chapter, or the whole deck under the same conditions. If no target is specified, the default is three candidates for the one page that is key to the decision. It does not start during normal production. In Pi, each candidate generates a first draft, looks at images of all of its own pages, and self-revises once. Three candidates means 3 generations + 3 self-revisions + 1 independent judging. To limit calls to generation only, skip self-revision with `--no-self-review` and also skip independent judging separately. Candidates and adoption records are not included in the distribution.
+[Arena](skills/mats-mode/pipelines/arena.md) compares proposals under the same conditions only when requested. By default it compares three versions of the slide most important to the decision. Keep candidate work and adoption records out of the distribution. For rendered proposals, allow for a draft and a visual revision per candidate, plus independent judging when available.
 
-> /skill:mats-mode 4枚の構成はそのままに、全編の見せ方を3案競わせて。同じ型に収束したら1案だけ再挑戦してよい。
-
-Arena passes the running Kumu's syntax to each candidate, repairs page-level schema violations, and rechecks. Known table and bar chart violations are fixed locally. Any others are repaired by the same model, at most once each for the first draft and the revised version (no additional calls with `--no-self-review`). On failure, change `--out` in the original command, remove `--retry-on-convergence`, and add `--retry-failed 前回の出力先` to rerun only the failed numbers with the same strategy.
+> 4枚の構成はそのままに、全編の見せ方を3案競わせて。同じ型に収束したら1案だけ再挑戦してよい。
 
 Choose among Story, which competes on structure, Design, which competes on presentation, and Full, which competes on both. Strategies are not tied to models and are chosen by goal from analysis, diagram, decision, narrative, and editorial. Candidates that meet accuracy and readability are compared per page and across the whole deck. A retry with a different strategy happens only when one additional candidate is allowed. [Comparison record with the same three models](tests/arena.md)
 
@@ -68,11 +71,11 @@ Publishing or sharing to external services requires a separate request.
 
 ## Initial model selection
 
-Running `/skill:setup-mstack` in Pi checks whether Pi, Python 3, and Kumu are available, reviews the model list, and proposes a reasoning budget and candidates for each role. Settings are saved only after confirmation. You can use the standard budget without any settings.
+Run [setup-mstack](skills/setup-mstack/SKILL.md) to check available capabilities and propose role assignments. Saving preferences requires confirmation. Without preferences the current model and the standard budget apply where supported.
 
-> /skill:setup-mstack 標準予算で、初見読者だけ親と別のモデルにしたい。候補を見せて。
+> 標準予算で、初見読者だけ親と別のモデルにしたい。候補を見せて。
 
-> /skill:setup-mstack 全編を競わせるときの候補を3モデル、審査役を別に1モデル提案して。まだ保存しないで。
+> 全編を競わせるときの候補を3モデル、審査役を別に1モデル提案して。まだ保存しないで。
 
 For competitions, models are chosen in this order. Models specified this time, then the saved candidate list, then the running parent. If a saved list exists, its length is the default count. Settings alone do not start a competition.
 
@@ -80,7 +83,7 @@ The [Model selection guide](skills/mats-mode/models.md) is the entry point for c
 
 ## How a project proceeds
 
-[mats-mode](skills/mats-mode/SKILL.md) decides where work starts and when it ends based on the type of request and the audience. In Pi, invoke it explicitly.
+[mats-mode](skills/mats-mode/SKILL.md) decides where work starts and when it ends based on the type of request and the audience.
 
 | Request | Procedure to open | Where it ends |
 |---|---|---|
@@ -90,11 +93,11 @@ The [Model selection guide](skills/mats-mode/models.md) is the entry point for c
 | Critique or finishing | [Verification and handoff](skills/mats-mode/playbooks/deliver.md) | For critique, stop at findings. For production, continue through re-output and reflection |
 | Revisiting the approach | [Reflection](skills/reflect/SKILL.md) | Separates one-off fixes from improvements that also work in other projects |
 
-The parent confirms the request, sets direction, makes adoption decisions, integrates, and checks the finished product. Routine research, outline creation, prototyping and production, revisions, and rendering and inspection are, as a rule, delegated to workers. In Pi, a separate Pi is launched even without a dedicated tool, so model calls occur in addition to independent reviews. If delegation is prohibited or cannot run, the parent records the reason and does the work within the permitted scope.
+The parent confirms the request, sets direction, makes adoption decisions, integrates, and checks the finished product. Routine research, outline creation, prototyping and production, revisions, and rendering and inspection are, as a rule, delegated to workers. If delegation is prohibited or cannot run, the parent records the reason and does the work within the permitted scope.
 
-Following [pstack's agents](https://github.com/cursor/plugins/tree/main/pstack/agents), Pi loads the [shared instructions](skills/mats-mode/agents/mats-agent.md) and the [editing reviewer](skills/mats-mode/agents/mats-trim.md) as prompts. The editing reviewer points out sentences that duplicate the diagrams and keeps conditions and caveats. The parent decides on deletions. The [division-of-labor rules](skills/mats-mode/worker.md) separate the information given to each role so that the expected answer is not revealed to first-time readers.
+Following [pstack's agents](https://github.com/cursor/plugins/tree/main/pstack/agents), the parent passes the [shared instructions](skills/mats-mode/agents/mats-agent.md) and the [editing reviewer](skills/mats-mode/agents/mats-trim.md) as prompts. The editing reviewer points out sentences that duplicate the diagrams and keeps conditions and caveats. The parent decides on deletions. The [division-of-labor rules](skills/mats-mode/worker.md) separate the information given to each role so that the expected answer is not revealed to first-time readers.
 
-For new materials, `mats-brief` is read first even in batch runs. Pi leaves parallel processing to each script and waits for completion rather than a fixed number of seconds. In Arena, the rubric is finalized after the outline review, and `arena.py --rubric rubric.md` saves the shared task and rubric used at generation. If `review.py judge --arena 生成時の出力先` detects changes to the saved version, judging stops. The rubric is not given to candidates.
+For new materials, read `mats-brief` first even in batch runs. In Arena, finalize the rubric after outline review, keep it from candidates, and judge using the original criteria.
 
 ## How work order is decided
 
@@ -102,7 +105,7 @@ For new materials, `mats-brief` is read first even in batch runs. Pi leaves para
 
 ## Pipelines
 
-In [Slide production](skills/mats-mode/pipelines/slides.md), the initial review of a new deck in Pi makes six calls when authorized, two outline roles first and four roles after rendering (first-time reader, audience, editing reviewer, source reviewer). Re-review is, as a rule, one round per stage, and `--recheck` specifies only the affected roles. If there are only optional findings, the parent's check closes it out. When unset, the first-time reader and audience roles use the parent's model at medium, and the others at low. If not delegating, record it as a self-check.
+In [Slide production](skills/mats-mode/pipelines/slides.md), the initial review of a new deck uses six roles when authorized and available, two outline roles first and four roles after rendering (first-time reader, audience, editing reviewer, source reviewer). Re-review is, as a rule, one round per stage, for the affected roles only. If there are only optional findings, the parent's check closes it out. When unset, the first-time reader and audience roles use the parent's model at medium, and the others at low. If not delegating, record it as a self-check.
 
 ## Principles (decision principles)
 
@@ -146,13 +149,13 @@ The working plan.md records how the work maps to the request and the verificatio
 
 Following [automate-me](https://github.com/cursor/plugins/blob/48669ee/pstack/skills/automate-me/SKILL.md), the working decisions are organized by [which feedback they came from](tests/conventions.md). To update the workflow, ask like this, for example.
 
-> /skill:reflect 今回の指摘のうち、別の案件でも繰り返したものと、今回限りのものを分けて。変更は提案まで。
+> 今回の指摘のうち、別の案件でも繰り返したものと、今回限りのものを分けて。変更は提案まで。
 
 For **self-improvement**, use `$mstack:reflect` in Codex, `/mstack:reflect` in Claude Code, and `/skill:reflect` in Pi. Normal production ends with records inside the project. After reviewing the improvement proposals, follow up with something like 「案1だけ承認。編集先は `~/Projects/mstack`。変更前後を比較し、失敗例が直り反例も通った場合だけ反映して」. Proposals that cannot be evaluated are put on hold, and the installed cache is not changed.
 
 ## Rerunning under the same conditions
 
-After changing prompts, verify the updated checkout by creating a new deck in **Pi with Claude Opus 5.5** (`isaac/system.ai.claude-opus-5-5`) **at medium thinking**. Use these settings for the parent and any hands-on workers. Independent reviewers use the [role-specific settings](skills/mats-mode/pipelines/slides.md). Inspect the rendered slides and the final viewing version, then record the host, model, thinking level and results.
+The following host, model and trace requirements are for reproducible verification only. After changing prompts, verify the updated checkout by creating a new deck in **Pi with Claude Opus 5.5** (`isaac/system.ai.claude-opus-5-5`) **at medium thinking**. Use these settings for the parent and any hands-on workers. Independent reviewers use the [role-specific settings](skills/mats-mode/pipelines/slides.md). Inspect the rendered slides and the final viewing version, then record the host, model, thinking level and results.
 
 Run the following in this folder. Model usage fees apply. Logs include inputs and tool outputs, so use fictional examples and do not share them.
 
@@ -164,9 +167,9 @@ cd "$work"
 kumu skills --out "$work/kumu"
 for i in A B; do
   mkdir "$i"
-  (cd "$i" && KUMU_HOME="$PWD/home" pi -ne --no-mcp -nc -ns --skill "$root/skills" \
+  (cd "$i" && KUMU_HOME="$PWD/home" pi -ne --no-mcp -nc -ns -np --skill "$root/skills" \
     --model isaac/system.ai.claude-opus-5-5 --thinking medium --no-session --mode json \
-    -p "/skill:mats-mode $(cat "$root/tests/brief.md") 確認不要の一括実行。作業はカレント内のみ。Kumu 例は ../kumu/kumu-slides/examples を参照可。外部アクセス・委任なし。" > "../$i.log")
+    -p "/skill:mats-mode $(cat "$root/tests/brief.md") 確認不要の一括実行。作業はカレント内のみ。Kumu 例は ../kumu/kumu-slides/examples を参照可。外部アクセス・委任なし。ローカルHTMLは viewer/index.html に出力。検証ログ用に、最初に mats-brief/SKILL.md を read で開き、構成前の担当スキルはそれぞれ read で全体を読み、plan.md の最初の操作より先に完了すること。各手順書・スキルは必要な段階で個別に read を使用して開き、修正後には reflect/SKILL.md を read で開くこと。" > "../$i.log")
 done
 python3 "$root/tests/check.py" A B
 ```
@@ -177,11 +180,11 @@ Run the check against the same checkout that produced the logs. For the direct t
 
 Use a fresh folder and the same parent command. Replace the final Japanese instruction after the brief with the following request.
 
-> 確認不要の一括実行。作業はカレント内だけ。Kumu 例は ../kumu/kumu-slides/examples を参照可。外部調査・公開なし。worker.md の Pi trial に従い調査と構成は兼任、制作は別の担当に委任。親と同じモデル・medium で実作業を行い、各ログを保存。最終 HTML は viewer に出力。
+> 確認不要の一括実行。作業はカレント内だけ。Kumu 例は ../kumu/kumu-slides/examples を参照可。外部調査・公開なし。最初に mats-brief/SKILL.md を read で開き、検証用に $root/adapters/pi/README.md を明示的に使用。Pi trial の手順で調査と構成は兼任、制作は別の担当に委任。親と同じモデル・medium で実作業を行い、各ログを保存。最終 HTML は viewer に出力。
 
 Replace the final checker command with `python3 "$root/tests/check.py" --delegated A B`. This requires both an outline worker and a production worker in each trial. Add `--require-worker research`, `--require-worker fix`, `--require-worker fix2` or `--require-worker final` only when the trial explicitly requires those separate workers. Without role flags, the checker validates the traces it finds and permits direct runs.
 
-Follow the [worker logging instructions](skills/mats-mode/harness/pi.md). Keep the parent log next to the trial directory and worker JSONL files inside its logs/ directory. Run each worker in a separate foreground shell call with a literal redirect such as `> logs/outline.jsonl`. The checker matches the launch, working directory, time window, model and completion of each worker. It never executes commands from logs.
+Follow the [worker logging instructions](adapters/pi/README.md). Keep the parent log next to the trial directory and worker JSONL files inside its logs/ directory. Run each worker in a separate foreground shell call with a literal redirect such as `> logs/outline.jsonl`. The checker matches the launch, working directory, time window, model and completion of each worker. It never executes commands from logs.
 
 The parent can initialize plan.md with the brief. The outline worker can read it before loading the assigned skills. The first write or edit to the outline or work plan is the deadline. With separate research, the research worker reads mats-evidence before writing research.md. The outline worker reads the other two skills before writing outline.md. Reviewers cannot satisfy an author's reads. Inspect decisions and skip reasons manually. Use only fictional inputs and keep all traces private.
 
