@@ -23,6 +23,7 @@ parser.add_argument('--out', type=Path, required=True)
 materials = parser.add_mutually_exclusive_group()
 materials.add_argument('--sources', type=Path, nargs='+')
 materials.add_argument('--arena', type=Path)
+parser.add_argument('--request', type=Path, help='request excerpt for the plan reviewer only')
 parser.add_argument('--recheck', nargs='+', metavar='ROLE')
 parser.add_argument('--inputs', type=Path, nargs='+', required=True)
 args = parser.parse_args()
@@ -33,10 +34,13 @@ if not set(roles).issubset(phase_roles) or len(set(roles)) != len(roles):
     parser.error(f'choose distinct {args.phase} roles from: {", ".join(phase_roles)}')
 if (args.phase == 'judge') != bool(args.arena) or ('sources' in roles and not args.sources):
     parser.error('use --arena for judge and --sources for the sources role')
+if ('plan' in roles) != bool(args.request):
+    parser.error('use --request only and always for the plan reviewer')
+request = [args.request] if args.request else []
 args.sources = args.sources if 'sources' in roles else []
 if args.arena:
     args.sources = [args.arena / 'task.md', args.arena / 'rubric.md']
-for path in args.inputs + args.sources:
+for path in args.inputs + args.sources + request:
     if not path.is_file() or not path.stat().st_size:
         parser.error(f'empty or missing: {path}')
 if not planning and not all(is_rendered_image(path) for path in args.inputs):
@@ -114,7 +118,8 @@ if args.phase == 'judge':
         review('judge', files)
 else:
     with ThreadPoolExecutor(max_workers=len(roles)) as pool:
-        pending = [pool.submit(review, role, args.inputs + args.sources if role == 'sources' else args.inputs)
+        extra = {'plan': request, 'sources': args.sources}
+        pending = [pool.submit(review, role, args.inputs + extra.get(role, []))
                    for role in roles]
         for future in pending:
             future.result()

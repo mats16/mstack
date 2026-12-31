@@ -2,7 +2,15 @@
 
 The parent divides work by deliverable and dependency. For small jobs, assign research and the outline to one worker. The parent passes the question and where the primary sources are, then checks the returned outline against those sources. Pause once wherever the parent must decide, such as accepting the structure, evaluating a prototype, or running independent review. Only one editor at a time may edit shared files. The parent checks each worker's report against the actual diffs, images, and check results, and passes the next worker only the decisions and references it needs.
 
-For each request, the parent opens a fresh context and passes the full text of the [shared instructions](agents/mats-agent.md), the worker's row, inputs, editing scope, and completion criteria. For research, outline drafting, production, and fixes, also pass the absolute path of this version's [entry point](SKILL.md). For a new slide outline, give the research and outline workers their [assigned checks](SKILL.md#before-drafting-a-new-slide-outline). Have them return the skill and decision or the reason a check did not apply. Resolve missing required reads before accepting the outline. An existing context may continue only when the same worker resumes its own work. Independent reviews always start in a fresh context, even for re-review, and receive the full worker instructions.
+## Before dispatch
+
+- Start a fresh context. Set the [chosen model](models.md) explicitly in the launch arguments, including when it matches the parent. Resume only the same author’s own work. Every review and recheck starts fresh.
+- Include the full [shared instructions](agents/mats-agent.md) and the assigned row below in the request, with permitted inputs, edit scope and completion criteria. Include the reviewer's role instructions verbatim, especially the [first read](../mats-reader/SKILL.md). Give the reader ordered image paths to open separately when supported. Require a visible opening sentence before requesting page 2, even on rechecks.
+- For research, planning, production **and fixes**, name the applicable principles and give absolute paths to them, the [entry point](SKILL.md) and assigned guides. Include the [outline checks](SKILL.md#before-drafting-a-new-slide-outline) for new slides. For fixes include the adopted finding IDs, the specific test for each fix and [verification](../principle-verify-the-result/SKILL.md).
+
+## Before accepting work
+
+Check the actual draft or images against the decisions each author attributes to a guide. Verify completed reads before the dependent work when visible. Record what was observed separately from worker reports, including actual model and effort when exposed. For a missed read, have that author read it and reconsider the affected decisions before proceeding. Keep the result in the existing project log.
 
 For slide production and fixes, ask for a readable render and resolution of lint errors. Leave warning counts and suppression settings out of completion criteria. A clear slide can ship with warnings.
 

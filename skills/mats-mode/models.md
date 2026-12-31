@@ -1,6 +1,6 @@
 # Model selection
 
-Start by choosing only the parent, and run the other roles on the same model as the parent. To try a different reading, change only the first-time reader. Even without changing the model, don't give the first-time reader the source material or the conversation. Settings don't double as permission to delegate or to send input externally.
+By default, select the parent’s model for each role. To try a different reading, change only the first-time reader. Even without changing the model, don't give the first-time reader the source material or the conversation. Settings don't double as permission to delegate or to send input externally.
 
 | Role (config key) | Selection criteria | Economy `small` | Standard `medium` | Thorough `large` |
 |---|---|---|---|---|
@@ -19,10 +19,12 @@ As a guideline, use economy for short fixes, standard for normal production, and
 
 Use explicit choices for this run first, then compatible saved preferences, then the current model and standard budget. No setup is required. The parent stays on the model selected at launch. A saved parent is a recommendation for the next session.
 
-Use exact model identifiers accepted by the current environment. Check tool access for authors, image support for visual work and enough context for the inputs. Apply reasoning levels only where supported. If a requested model, effort or input restriction cannot be honored, report the limitation before dispatch. Do not silently substitute models, contact another provider or send inputs to an unapproved destination. If no model selector is available, an isolated worker using the current model can still review unless the request requires a particular model.
+Use exact model identifiers accepted by the current environment. Check tool access for authors, image support for visual work and enough context for the inputs. Apply reasoning levels only where supported. If a requested model, effort or input restriction cannot be honored, report the limitation before dispatch. Do not silently substitute models, contact another provider or send inputs to an unapproved destination. If there is no model selector and no required model, use the available worker and disclose the limitation.
+
+Set the model in the delegation tool’s model field on every launch, including rechecks. Use the supported identifier or family alias for the chosen model. Omitting the field can select a different model. Set effort separately where possible. Distinguish requested settings from those confirmed by runtime metadata. Record unobservable values as unverified. If a required setting differs, repeat the affected work with the correct setting or report the gap.
 
 [Arena](pipelines/arena.md) runs only on request. Use the ordered candidate list for this run, then a compatible saved list, otherwise independent runs of the parent model. Preserve duplicates. Use three candidates by default without a list. Resolve conflicts between the requested count and list before starting. Budget for one generation and one visual revision per rendered candidate, plus one independent judge when permitted.
 
 ## Saving preferences
 
-[Setup](../setup-mstack/SKILL.md) can save optional user preferences in `$XDG_CONFIG_HOME/mstack/models.json`, defaulting to `~/.config/mstack/models.json`. The file is a JSON object. Use `budget` for `small`, `medium` or `large`, role keys from the table for exact model IDs, and `arena` for an ordered list of at least two IDs. Omit a role to inherit the running model. An empty object restores defaults. Keep existing settings intact when the current environment cannot verify them.
+[Setup](../setup-mstack/SKILL.md) can save optional user preferences in `$XDG_CONFIG_HOME/mstack/models.json`, defaulting to `~/.config/mstack/models.json`. The file is a JSON object. Use `budget` for `small`, `medium` or `large`, role keys from the table for exact model IDs, and `arena` for an ordered list of at least two IDs. An omitted role selects the running model as the preference to pass at launch. An empty object restores defaults. Keep existing settings intact when the current environment cannot verify them.

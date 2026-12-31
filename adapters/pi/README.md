@@ -57,10 +57,12 @@ Following the [model selection guide](../../skills/mats-mode/models.md), normall
 
 For the source reviewer, at the outline, post-render and recheck stages alike, specify `--distribution 顧客向け` for customer distribution and `--distribution 社内向け` for internal sharing. Omit it for other uses.
 
+For outline review, prepare two separate excerpts. Put only the proposed pages in `review-outline.md` and only the request and agreements in `request.md`. Never attach the working log or a combined outline with internal notes. Both reviewers get the outline. Only plan gets `--request` (required even on a plan-only recheck). Only sources gets `--sources` (omit `--request` for a sources-only recheck).
+
 For the first run, use Bash and, after rendering, list in an array every image checked against the slide order and count in deck.json. Below is a three-slide example. Use the same shell array for additional reviews, and do not re-collect images by filename order.
 
 ```bash
-python3 "$P/review.py" plan --distribution 顧客向け --parent-model "$MODEL" --out agents/plan-1 --inputs plan.md --sources source/article.md source/figure.png
+python3 "$P/review.py" plan --distribution 顧客向け --parent-model "$MODEL" --out agents/plan-1 --inputs review-outline.md --request request.md --sources source/article.md source/figure.png
 images=(preview/p1.webp preview/p2.webp preview/p3.webp)
 python3 "$P/review.py" deck --distribution 顧客向け --audience "顧客側の倉庫の現場責任者。現行の検品手順は知っている" --parent-model "$MODEL" --out agents/deck-1 --inputs "${images[@]}" --sources source/article.md source/figure.png
 ```

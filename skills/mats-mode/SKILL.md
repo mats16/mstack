@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Write materials in Japanese unless the requester specifies another language.
 
-The parent confirms the request and sets the direction. Use the [worker instructions](worker.md) to assign research and page planning before starting either. If delegation is unavailable or prohibited, perform the permitted work directly and record the limitation. The parent tracks progress, decides what to accept, integrates the work, verifies it, and reports the results. A child called as a worker executes only the assigned scope and does not re-delegate. Links are relative to this file. Before each decision, open the full text of the procedure in use and the applicable principles. When asked for a list, give names, purposes, and references, then stop.
+The parent confirms the request and sets the direction. Before assigning research or planning, open the [worker instructions](worker.md) and [model settings](models.md). Set the chosen model explicitly on each launch where supported, even when matching the parent. Never infer a worker’s actual model from the parent. If delegation is unavailable or prohibited, perform the permitted work directly and record the limitation. The parent tracks progress, decides what to accept, integrates the work, verifies it, and reports the results. A child called as a worker executes only the assigned scope and does not re-delegate. Links are relative to this file. Before each decision, open the full text of the procedure in use and the applicable principles. When asked for a list, give names, purposes, and references, then stop.
 
 ## First reply for a new document
 
@@ -39,7 +39,7 @@ Keep the checklist in the existing work plan. For each applicable check, pair th
 
 ## Checks before finishing
 
-For requests through completion, the parent opens [Verification and handoff](playbooks/deliver.md) and [Review](../mats-review/SKILL.md) when the first draft arrives, before starting independent review of the draft. After applying fixes, open [Reflection](../reflect/SKILL.md). Do not skip these even for short documents. Finally, confirm in the work log how each finding was addressed and rechecked, and what to carry forward. For question-only, outline-only, or review-only requests, do not go further.
+For requests through completion, the parent opens [Verification and handoff](playbooks/deliver.md) and [Review](../mats-review/SKILL.md) when the first draft arrives, before starting independent review of the draft. After the final fixes and recheck, open [Reflection](../reflect/SKILL.md) and record what changed. Reading ahead does not satisfy these stage checks. Reopen any guide read early, even for a short document. Finally, confirm in the work log how each finding was addressed and rechecked, and what to carry forward. For question-only, outline-only, or review-only requests, do not go further.
 
 ## Judgment and autonomy
 

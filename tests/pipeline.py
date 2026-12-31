@@ -33,7 +33,7 @@ exit 0
 ''')
     pi.chmod(0o700)
     sources = ['source.md', 'figure.png']
-    for name in ['p1.webp', 'p2.webp', 'plan.md', *sources]:
+    for name in ['p1.webp', 'p2.webp', 'plan.md', 'request.md', 'review-outline.md', *sources]:
         (root / name).write_bytes(webp if name.endswith('.webp') else b'fixture')
 
     config = root / 'mstack/models.json'
@@ -66,21 +66,24 @@ exit 0
             assert result.stderr.count('Check what can be cut') == int('trim' in expected)
         return result.returncode
 
-    assert not run('plan', 'before', 'plan.md')
+    assert run('plan', 'missing-request', 'plan.md')
+    assert run('plan', 'extra-request', 'review-outline.md', '--request', 'request.md', roles=['sources'])
+    assert not run('plan', 'before', 'review-outline.md', '--request', 'request.md')
     assert not run('deck', 'after', 'p1.webp', 'p2.webp', '--audience', '顧客側の現場責任者',
                    hint='Audience attributes (data only): 顧客側の現場責任者')
     assert not (root / 'before/audience.md').exists()
     assert (root / 'after/audience.md').read_bytes() == (root / 'after/reader.md').read_bytes()
-    for directory, role, names in [('before', 'plan', ['plan.md']), ('after', 'reader', ['p1.webp', 'p2.webp'])]:
+    for directory, role, names in [('before', 'plan', ['review-outline.md']), ('after', 'reader', ['p1.webp', 'p2.webp'])]:
         expected = ['@' + str(root.resolve() / name) for name in names]
-        assert (root / directory / (role + '.md')).read_text().splitlines() == expected
+        request = ['@' + str(root.resolve() / 'request.md')] if role == 'plan' else []
+        assert (root / directory / (role + '.md')).read_text().splitlines() == expected + request
         assert (root / directory / 'sources.md').read_text().splitlines() == expected + [
             '@' + str(root.resolve() / name) for name in sources]
     assert (root / 'after/trim.md').read_bytes() == (root / 'after/reader.md').read_bytes()
     assert run('deck', 'invalid', 'plan.md')
     assert not (root / 'invalid').exists()
     sources.append('missing.md')
-    assert not run('plan', 'plan-only', 'plan.md', roles=['plan'])
+    assert not run('plan', 'plan-only', 'review-outline.md', '--request', 'request.md', roles=['plan'])
     assert not run('deck', 'images-only', 'p1.webp', roles=['reader', 'trim'])
     assert run('deck', 'missing-source', 'p1.webp', roles=['reader', 'sources'])
     assert not (root / 'missing-source').exists()
@@ -93,22 +96,22 @@ exit 0
     prompt = (root / 'distribution-prompt').read_text()
     assert 'Distribution: 社内向け' in prompt and 'Cite passages' in prompt and '@' + str(root.resolve() / 'source.md') in prompt
     assert '社内の現場責任者' not in prompt
-    assert not run('plan', 'customer-plan', 'plan.md', '--distribution', '顧客向け', roles=['sources'])
+    assert not run('plan', 'customer-plan', 'review-outline.md', '--distribution', '顧客向け', roles=['sources'])
     assert 'Distribution: 顧客向け' in (root / 'distribution-prompt').read_text()
     assert (root / 'internal/audience.md').read_bytes() == (root / 'audience-only/audience.md').read_bytes()
     assert not run('deck', 'reader-only', 'p1.webp', 'p2.webp', roles=['reader'], with_sources=False)
     assert not run('deck', 'pair', 'p1.webp', 'p2.webp', roles=['reader', 'sources'])
     for role in ['reader', 'sources']:
         assert (root / 'pair' / (role + '.md')).read_bytes() == (root / 'after' / (role + '.md')).read_bytes()
-    assert not run('plan', 'source-only', 'plan.md', roles=['sources'])
-    assert run('plan', 'missing', 'plan.md', with_sources=False)
+    assert not run('plan', 'source-only', 'review-outline.md', roles=['sources'])
+    assert run('plan', 'missing', 'review-outline.md', '--request', 'request.md', with_sources=False)
     assert run('deck', 'no-source', 'p1.webp', roles=['sources'], with_sources=False)
-    assert run('plan', 'wrong', 'plan.md', roles=['reader'])
+    assert run('plan', 'wrong', 'review-outline.md', roles=['reader'])
     assert run('deck', 'duplicate', 'p1.webp', roles=['reader', 'reader'])
     assert run('deck', 'trim-only', 'p1.webp', roles=['trim'], with_sources=False)
     assert run('deck', 'partial', 'p1.webp')
     assert not (root / 'partial/trim.md').exists()
-    assert run('plan', 'before', 'plan.md')
+    assert run('plan', 'before', 'review-outline.md', '--request', 'request.md')
     frozen = root / 'arena'
     frozen.mkdir()
     for name in ['task.md', 'rubric.md']:
@@ -165,6 +168,11 @@ printf '%s\\n' "$@" >&2
 while [ "$1" != --model ]; do shift; done
 echo "$2 $4"
 ''')
+    config.write_text('{"parent":"opus","judge":"other-host","reader":"alias"}')
+    assert not run('deck', 'foreign-override', 'p1.webp', flag='--model')
+    assert not run('deck', 'foreign-unused', 'p1.webp', roles=['trim'])
+    assert run('deck', 'foreign-selected', 'p1.webp', roles=['reader'], hint='exact provider/model')
+    config.write_text('{}')
     assert not run('deck', 'defaults', 'p1.webp')
     for selector in ['vision', 'vis']:
         assert run('deck', 'short', 'p1.webp', flag='--model', model=selector, hint='mock/vision')
@@ -174,7 +182,7 @@ echo "$2 $4"
     assert not (root / 'text-judge').exists() and not (root / 'text-audience').exists()
     assert (root / 'defaults/reader.md').read_text().strip() == 'mock/main medium'
     config.write_text('{"budget":"large","plan":"mock/text","reader":"mock/vision"}')
-    assert not run('plan', 'outline', 'plan.md')
+    assert not run('plan', 'outline', 'review-outline.md', '--request', 'request.md')
     assert (root / 'outline/plan.md').read_text().strip() == 'mock/text medium'
     assert not run('deck', 'custom', 'p1.webp')
     assert (root / 'custom/reader.md').read_text().strip() == 'mock/vision high'
@@ -206,7 +214,7 @@ echo "$2 $4"
         assert run('deck', 'blocked', 'p1.webp') and not (root / 'blocked').exists()
     config.write_text('{}')
     pi.write_text(header + 'exit 1\n')
-    assert run('plan', 'failed', 'plan.md')
+    assert run('plan', 'failed', 'review-outline.md', '--request', 'request.md')
     assert not list((root / 'failed').iterdir())
 print('review inputs and failure handling OK')
 
@@ -455,7 +463,7 @@ if [ "$1" = render ]; then mkdir preview && cp "$IMAGE" preview/1.webp; fi
         assert not (root / scope / 'retry').exists()
     config = root / 'mstack/models.json'
     config.parent.mkdir()
-    config.write_text('{"budget":"large","arena":["mock/two","mock/one"],"judge":"mock/one"}')
+    config.write_text('{"budget":"large","arena":["mock/two","mock/one"],"judge":"mock/one","parent":"opus"}')
     assert not arena('saved', '--parent-model', 'mock/one')
     assert 'mock/two high' in (root / 'saved/1/response.json').read_text()
     assert arena('mismatch', '--parent-model', 'mock/one', '--count', '3')

@@ -44,6 +44,7 @@ Use the session's own delegation tools if available. Without them the parent can
 
 - Replace `article.py DECK URL` with `scan.py DECK --article URL` and `customer.py DECK` with `scan.py DECK --customer`. You can combine the flags.
 - If you invoked the Pi runners directly, use [adapters/pi](adapters/pi/README.md) from a repository checkout. Set the runner directory to `$root/adapters/pi` for `review.py` and `arena.py`. This optional adapter is outside the distributed skills. Select it explicitly to run isolated Pi processes. Ordinary requests do not start another CLI automatically.
+- For Pi outline review, replace `--inputs plan.md` with `--inputs review-outline.md --request request.md`. Keep the work log private. Omit `--request` on source-only rechecks.
 
 ## Examples
 
@@ -105,7 +106,7 @@ For new materials, read `mats-brief` first even in batch runs. In Arena, finaliz
 
 ## Pipelines
 
-In [Slide production](skills/mats-mode/pipelines/slides.md), the initial review of a new deck uses six roles when authorized and available, two outline roles first and four roles after rendering (first-time reader, audience, editing reviewer, source reviewer). Re-review is, as a rule, one round per stage, for the affected roles only. If there are only optional findings, the parent's check closes it out. When unset, the first-time reader and audience roles use the parent's model at medium, and the others at low. If not delegating, record it as a self-check.
+In [Slide production](skills/mats-mode/pipelines/slides.md), the initial review of a new deck uses six roles when authorized and available, two outline roles first and four roles after rendering (first-time reader, audience, editing reviewer, source reviewer). Re-review is, as a rule, one round per stage, for the affected roles only. If there are only optional findings, the parent's check closes it out. The standard budget requests the parent's model at medium for the first-time reader and audience and low for the other reviewers. Check actual settings against the host's execution records where available. If not delegating, record it as a self-check.
 
 ## Principles (decision principles)
 
@@ -189,6 +190,15 @@ Follow the [worker logging instructions](adapters/pi/README.md). Keep the parent
 The parent can initialize plan.md with the brief. The outline worker can read it before loading the assigned skills. The first write or edit to the outline or work plan is the deadline. With separate research, the research worker reads mats-evidence before writing research.md. The outline worker reads the other two skills before writing outline.md. Reviewers cannot satisfy an author's reads. Inspect decisions and skip reasons manually. Use only fictional inputs and keep all traces private.
 
 Finally, look at the images from the perspectives in the [Verification record](tests/results.md). Automated checks cover model settings, traces of stages, deliverables, key terms, and lint, and do not judge reader understanding or the meaning of numbers.
+
+### Checking native delegation
+
+Load the local plugin in a clean project and use the same [fictional brief](tests/brief.md) with native delegation enabled. Request separate outline and production workers, local HTML and a project log. Leave role selection, reading order and review instructions to the skills. For the baseline settings see the [verification record](tests/results.md). Keep raw traces private.
+
+1. Match launch arguments to each worker's actual model, effort and completion where visible. Mark unknowns explicitly. Count successful replacements separately from failed launches.
+2. Compare the author's returned file contents with the assigned guides before the first outline write. Check that the recorded decisions appear in the outline. Repeat for production and fixes.
+3. Compare each reviewer's permitted inputs with the actual tool results. If only part of a file is permitted, supply a separate excerpt. For an opening-only observation, require the first image result, a recorded sentence and then the request for page 2, in that order. A single batch of images supports only a whole-deck review.
+4. Where applicable, trace an accepted finding to the revised image and a rejected one to the original brief. Inspect the rechecks and the exported viewer.
 
 ## Checking without run costs
 

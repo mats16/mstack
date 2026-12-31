@@ -70,7 +70,7 @@ def settings_for(parser):
     if not isinstance(runners, list) or ('arena' in settings and len(runners) < 2):
         parser.error(f'expected at least two arena models: {path}')
     for model in runners + [settings[role] for role in roles & settings.keys()]:
-        if not isinstance(model, str) or not model.strip() or '/' not in model:
+        if not isinstance(model, str) or not model.strip():
             parser.error(f'invalid model ID: {path}')
     return settings, levels[budget]
 
